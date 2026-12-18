@@ -242,7 +242,7 @@ if((navigator.hardwareConcurrency||8)<=3||(navigator.deviceMemory||8)<=2||matchM
 /* ---------- state ---------- */
 let me=null,prof=null,users=[],videos=[],prog={},act={},ready=false,authMsg='';
 let admin={display:'Miss Amal',avatar:'👩‍🏫',avatarImg:''}; // بيانات المدرسة الظاهرة للطلاب
-const CATS={lesson:'🎬 شرح',homework:'📝 واجب',exam:'🎯 امتحان'};
+const CATS={lesson:'🎬 شرح',exam:'🎯 امتحان'};
 let requests=[],lastLoad=0,view='home',adminTab='dash',menuOpen=false,authTab='login',library=[],libQ='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -623,7 +623,7 @@ function renderInner(){
 function studentShell(u){
   const mine=videos.filter(v=>forMe(v,u)),by=c=>mine.filter(v=>v.cat===c);
   const nav=(k,l)=>`<a class="${view===k?'on':''}" onclick="go('${k}')">${l}</a>`;
-  const sec={home:['lesson','فيديوهات'],videos:['lesson','فيديوهات'],homework:['homework','فيديوهات الواجب'],exam:['exam','فيديوهات الإمتحانات']};
+  const sec={home:['lesson','فيديوهات'],videos:['lesson','فيديوهات'],exam:['exam','فيديوهات الإمتحانات']};
   let body='';
   if(sec[view]){
     const [c,t]=sec[view],list=by(c);
@@ -633,14 +633,13 @@ function studentShell(u){
   }else if(view==='profile'){
     body=`${profileHead(u)}${profileEditor(u)}`;
   }
-  const tiles=view==='home'?`<div class="tiles"><button class="tile" onclick="go('library')"><b>📚</b>المكتبة<small>${library.length} ملف</small></button><button class="tile" onclick="go('homework')"><b>📝</b>فيديوهات الواجب<small>${by('homework').length} فيديو</small></button><button class="tile" onclick="go('exam')"><b>🎯</b>فيديوهات الإمتحانات<small>${by('exam').length} فيديو</small></button></div>`:'';
   return `<div class="layout">${menuOpen?'<div class="sback" onclick="menuOpen=false;render()"></div>':''}<div class="side ${menuOpen?'open':''}">
     <div class="title" style="font-size:18px;margin:6px 0 14px">Miss Amal Biology</div>
-    ${nav('home','🏠 الرئيسية')}${nav('videos','🎬 فيديوهات مجموعتي')}${nav('homework','📝 فيديوهات الواجب')}${nav('exam','🎯 فيديوهات الإمتحانات')}${nav('library','📚 المكتبة')}${nav('profile','👤 البروفايل')}
+    ${nav('home','🏠 الرئيسية')}${nav('videos','🎬 فيديوهات مجموعتي')}${nav('exam','🎯 فيديوهات الإمتحانات')}${nav('library','📚 المكتبة')}${nav('profile','👤 البروفايل')}
     <h4>مرحلتي</h4><a class="on">${GR[u.grade]}</a>
     <h4>مجموعتي</h4><a class="on">${GP[u.group]}</a>
     <h4>&nbsp;</h4><a onclick="logout()" style="color:var(--danger)">🚪 تسجيل خروج</a>
-  </div><div class="main"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button>${tiles}${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
+  </div><div class="main"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button>${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
 }
 function teacherCard(){
   const av=admin.avatarImg?`<img src="${esc(admin.avatarImg)}">`:admin.avatar;
