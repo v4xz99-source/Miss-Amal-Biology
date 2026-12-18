@@ -70,6 +70,15 @@ Deno.serve(async (req) => {
 
     if (b.action === 'delete') {
       if (!b.id || b.id === user.id) return json({ error: 'غير مسموح' }, 400)
+      // سجّل الطالب في قائمة المنع (مايقدرش يرجع إلا بموافقة الأدمن)
+      const { data: sp } = await admin.from('profiles').select('name,phone').eq('id', b.id).maybeSingle()
+      if (sp?.name) {
+        await admin.from('removed_students').delete().eq('name', sp.name)
+        await admin.from('removed_students').insert({ name: sp.name, phone: sp.phone ?? null })
+      }
+      // امسح الصور الي رفعها في المكتبة
+      const { data: lf } = await admin.storage.from('content').list(`libu/${b.id}`)
+      if (lf?.length) await admin.storage.from('content').remove(lf.map((f) => `libu/${b.id}/${f.name}`))
       // امسح ملفات الطالب (صورته والبانر)
       const { data: files } = await admin.storage.from('avatars').list(b.id)
       if (files?.length) await admin.storage.from('avatars').remove(files.map((f) => `${b.id}/${f.name}`))
@@ -84,7 +93,7 @@ Deno.serve(async (req) => {
       if (!pub || !priv) return json({ error: 'مفاتيح الإشعارات (VAPID) مش متضافة في Secrets' }, 400)
       webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') || 'mailto:admin@example.com', pub, priv)
 
-      const { data: c } = await admin.from('content').select('id,title,grade,grp').eq('id', b.id).single()
+      const { data: c } = await admin.from('content').select('id,title,grade,grp,cat').eq('id', b.id).single()
       if (!c) return json({ error: 'المحتوى غير موجود' }, 404)
 
       let q = admin.from('profiles').select('id').eq('role', 'student').eq('blocked', false)
@@ -98,7 +107,7 @@ Deno.serve(async (req) => {
       const list = subs ?? []
       const payload = JSON.stringify({
         title: 'Miss Amal Biology 🧬',
-        body: `تم رفع محتوى جديد: ${c.title}`,
+        body: `${c.cat === 'homework' ? 'تم رفع واجب جديد' : c.cat === 'exam' ? 'تم رفع امتحان جديد' : 'تم رفع محتوى جديد'}: ${c.title}`,
         tag: `content-${c.id}`,
       })
 
@@ -125,7 +134,9 @@ Deno.serve(async (req) => {
       const pub = Deno.env.get('VAPID_PUBLIC_KEY'), priv = Deno.env.get('VAPID_PRIVATE_KEY')
       if (!pub || !priv) return json({ error: 'مفاتيح الإشعارات (VAPID) مش متضافة في Secrets' }, 400)
       webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') || 'mailto:admin@example.com', pub, priv)
-      const { data: studs } = await admin.from('profiles').select('id').eq('role', 'student').eq('blocked', false)
+      let lq = admin.from('profiles').select('id').eq('role', 'student').eq('blocked', false)
+      if (b.grp && b.grp !== 'all') lq = lq.eq('grp', b.grp)
+      const { data: studs } = await lq
       const ids = (studs ?? []).map((s: { id: string }) => s.id)
       if (!ids.length) return json({ students: 0, devices: 0, sent: 0, failed: 0 })
       const n = Number(b.count) || 1
