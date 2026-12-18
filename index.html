@@ -284,6 +284,7 @@ html[data-theme="white"] .mback{background:rgba(20,40,32,.35)}
 <script>
 /* لو حصل خطأ في الصفحة يظهر هنا بدل ما المنصة تقف من غير سبب */
 (function(){function show(m){try{var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#7f1d1d;color:#fff;font:12px/1.5 monospace;padding:10px;border-radius:10px;direction:ltr;max-height:40vh;overflow:auto';document.body.appendChild(d)}d.textContent+=m+'\n'}catch(_){}}
+window.__showErr=show;
 window.addEventListener('error',function(e){show('Error: '+e.message+' ('+(e.lineno||'')+':'+(e.colno||'')+')')});
 window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.reason&&e.reason.message||e.reason))})})();
 </script>
@@ -299,8 +300,8 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.rea
 <div id="app"></div>
 <div id="mroot"></div>
 
-<script defer src="app.js?v=20261220"></script>
-<script>setTimeout(function(){if(!window.__appLoaded){var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#7f1d1d;color:#fff;font:13px/1.6 sans-serif;padding:12px;border-radius:10px;direction:rtl";d.textContent="ملف app.js مش موجود أو ناقص على GitHub. ارفع app.js جنب index.html.";document.body.appendChild(d)}},4000)</script>
+<script defer src="app.js?v=20261221" onload="window.__appState='app.js اتحمّل لكن وقف بسبب خطأ فوق'" onerror="window.__appState='app.js مش موجود على GitHub (404). اسمه لازم يكون app.js بالظبط وجنب index.html'"></script>
+<script>setTimeout(function(){if(!window.__appLoaded&&window.__showErr)window.__showErr(window.__appState||"app.js ما اشتغلش (غالباً ناقص أو اسمه غلط على GitHub)")},4000)</script>
 
 </body>
 </html>
