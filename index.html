@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Miss Amal">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Miss Amal Biology</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://dqfeyoskhstlzrmeioxr.supabase.co" crossorigin><link rel="preconnect" href="https://i.ytimg.com">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Poppins:wght@800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,7 @@
 :root{--bg:#030a08;--card:rgba(14,40,34,.62);--card2:rgba(28,76,63,.72);--ac:#34d399;--ac2:#22d3ee;--gold:#f0cf7a;--gold2:#b98a2c;--tx:#f1fff8;--mut:#9fc9bb;--danger:#fb7185;--line:rgba(255,255,255,.09)}
 html{scroll-behavior:smooth}
 body{font-family:'Cairo',sans-serif;color:var(--tx);min-height:100vh;overflow-x:hidden;
- background:radial-gradient(1200px 700px at 85% -10%,rgba(52,211,153,.2),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(240,207,122,.13),transparent 55%),linear-gradient(180deg,#04120e,#020706);background-attachment:fixed}
+ background:radial-gradient(1200px 700px at 85% -10%,rgba(52,211,153,.2),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(240,207,122,.13),transparent 55%),linear-gradient(180deg,#04120e,#020706);background-attachment:scroll}
 #app,#mroot{position:relative;z-index:1}
 #mroot{z-index:50}
 button{font-family:inherit;cursor:pointer;border:0}
@@ -175,10 +175,31 @@ tr:hover td{background:rgba(255,255,255,.025)}
 /* ---------- lite mode (weak phones / reduced motion) ---------- */
 .lite #bg3d,.lite .dna{display:none}
 .lite *{animation:none!important;transition:none!important}
+.lite .dnaS .rg{animation-name:dspin!important;animation-duration:2.2s!important;animation-iteration-count:infinite!important;animation-direction:alternate!important;animation-timing-function:ease-in-out!important}
 .lite .box,.lite .card,.lite .vid,.lite .stat,.lite .tcard,.lite .mbox,.lite .side,.lite .mback{backdrop-filter:none;-webkit-backdrop-filter:none}
 @media(prefers-reduced-motion:reduce){#bg3d{display:none}*{animation:none!important}}
 .pwa{display:flex;align-items:center;gap:14px;padding:14px 16px;border-color:rgba(240,207,122,.35)}
 .pwa-i{font-size:30px;filter:drop-shadow(0 4px 6px #000a)}.pwa-s{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.6}
+
+/* ---------- fast mode ---------- */
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#dnas{display:flex;justify-content:center;margin-bottom:8px}
+.dnaS{width:84px;height:172px;filter:drop-shadow(0 0 10px rgba(52,211,153,.45))}
+.dnaS .rg{transform-box:fill-box;transform-origin:center;animation:dspin 2.2s ease-in-out infinite alternate}
+@keyframes dspin{from{transform:scaleX(-1)}to{transform:scaleX(1)}}
+.logo3d{animation:none!important;transform:none!important;text-shadow:0 4px 18px rgba(0,0,0,.6)!important;font-size:clamp(34px,10vw,72px)}
+#intro .enter{margin-top:28px!important;animation:none}
+.yt{position:relative;width:100%;height:100%;background:#000 center/cover no-repeat;cursor:pointer}
+.yt span{position:absolute;inset:0;margin:auto;width:68px;height:48px;border-radius:14px;background:#e11d2e;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+
+@media(max-width:760px){
+ .menuBtn{width:46px;height:42px;padding:0;font-size:22px;line-height:1;margin:0 0 12px}
+ .side.open{position:fixed;top:0;right:0;bottom:0;width:78%;max-width:300px;z-index:60;overflow:auto;background:#06180f;border-left:1px solid var(--line)}
+ .sback{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:16px;border:1px solid rgba(226,180,74,.45);cursor:pointer;color:#2a1c00;font-weight:800;font-size:13px;font-family:inherit;text-align:center;line-height:1.3;background:linear-gradient(180deg,#f5d98b,#d9a93c);box-shadow:0 3px 0 #8a6a1c,0 8px 18px rgba(0,0,0,.35)}
+.tile b{font-size:22px;line-height:1}.tile small{font-weight:600;opacity:.7;font-size:11px}
 </style>
 </head>
 <body>
@@ -186,7 +207,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
 <div id="bg3d"></div>
 
 <div id="intro">
-  <div id="dnas"></div>
+  <div id="dnas"><svg class="dnaS" viewBox="0 0 80 164" aria-hidden="true"><g class="rg" style="animation-delay:-0.0s"><line x1="14" y1="10" x2="66" y2="10" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="10" r="5" fill="#34d399"/><circle cx="66" cy="10" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-0.4s"><line x1="14" y1="24" x2="66" y2="24" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="24" r="5" fill="#34d399"/><circle cx="66" cy="24" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-0.8s"><line x1="14" y1="38" x2="66" y2="38" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="38" r="5" fill="#34d399"/><circle cx="66" cy="38" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-1.2s"><line x1="14" y1="52" x2="66" y2="52" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="52" r="5" fill="#34d399"/><circle cx="66" cy="52" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-1.6s"><line x1="14" y1="66" x2="66" y2="66" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="66" r="5" fill="#34d399"/><circle cx="66" cy="66" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-2.0s"><line x1="14" y1="80" x2="66" y2="80" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="80" r="5" fill="#34d399"/><circle cx="66" cy="80" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-2.4s"><line x1="14" y1="94" x2="66" y2="94" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="94" r="5" fill="#34d399"/><circle cx="66" cy="94" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-2.8s"><line x1="14" y1="108" x2="66" y2="108" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="108" r="5" fill="#34d399"/><circle cx="66" cy="108" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-3.2s"><line x1="14" y1="122" x2="66" y2="122" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="122" r="5" fill="#34d399"/><circle cx="66" cy="122" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-3.6s"><line x1="14" y1="136" x2="66" y2="136" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="136" r="5" fill="#34d399"/><circle cx="66" cy="136" r="5" fill="#f0cf7a"/></g><g class="rg" style="animation-delay:-4.0s"><line x1="14" y1="150" x2="66" y2="150" stroke="#9fe8c8" stroke-opacity=".55" stroke-width="2"/><circle cx="14" cy="150" r="5" fill="#34d399"/><circle cx="66" cy="150" r="5" fill="#f0cf7a"/></g></svg></div>
   <div class="logo3d" id="logo3d">Miss Amal<small>Biology</small></div>
   <button class="btn enter" onclick="closeIntro()">ادخل المنصة</button>
 </div>
@@ -221,7 +242,8 @@ if((navigator.hardwareConcurrency||8)<=3||(navigator.deviceMemory||8)<=2||matchM
 /* ---------- state ---------- */
 let me=null,prof=null,users=[],videos=[],prog={},act={},ready=false,authMsg='';
 let admin={display:'Miss Amal',avatar:'👩‍🏫',avatarImg:''}; // بيانات المدرسة الظاهرة للطلاب
-let view='home',adminTab='dash',menuOpen=false,authTab='login',library=[],libQ='';
+const CATS={lesson:'🎬 شرح',homework:'📝 واجب',exam:'🎯 امتحان'};
+let requests=[],lastLoad=0,view='home',adminTab='dash',menuOpen=false,authTab='login',library=[],libQ='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -233,7 +255,7 @@ const mapU=r=>({id:r.id,name:r.name,grade:r.grade,group:r.grp,blocked:r.blocked,
   avatar:r.avatar||'🧬',avatarImg:r.avatar_url||'',banner:{t:r.banner_type||'preset',v:r.banner_val||'b1'},
   created:new Date(r.created_at).toLocaleString('ar-EG'),opens:r.opens||0,activeSec:r.active_sec||0,
   lastSeen:r.last_seen?new Date(r.last_seen).getTime():0});
-const mapV=r=>({id:r.id,title:r.title,kind:r.kind,url:r.url,fileKey:r.file_path,mime:r.mime,fname:r.fname,size:r.size,grade:r.grade,group:r.grp,created:r.created_at?new Date(r.created_at).getTime():0});
+const mapV=r=>({id:r.id,title:r.title,kind:r.kind,url:r.url,fileKey:r.file_path,mime:r.mime,fname:r.fname,size:r.size,grade:r.grade,group:r.grp,cat:r.cat||'lesson',created:r.created_at?new Date(r.created_at).getTime():0});
 const mapP=r=>({sec:r.sec||0,done:!!r.done,manual:!!r.manual,first:r.first_at?new Date(r.first_at).getTime():0,last:r.last_at?new Date(r.last_at).getTime():0});
 async function fetchAll(build){let out=[],from=0;for(;;){const {data,error}=await build().range(from,from+999);if(error||!data)break;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
 function normPhone(v){
@@ -252,7 +274,7 @@ function errMsg(e){const m=(e&&e.message)||String(e);
 /* ---------- loaders ---------- */
 async function loadTeacher(){const {data}=await sb.from('profiles').select('display_name,avatar,avatar_url').eq('role','admin').limit(1);
   if(data&&data[0])admin={display:data[0].display_name||'Miss Amal',avatar:data[0].avatar||'👩‍🏫',avatarImg:data[0].avatar_url||''}}
-const mapL=r=>({id:r.id,title:r.title,kind:'file',fileKey:r.file_path,mime:r.mime,fname:r.fname,size:r.size,created:r.created_at?new Date(r.created_at).getTime():0});
+const mapL=r=>({id:r.id,title:r.title,grp:r.grp||'all',uploader:r.uploader||null,by:r.by_name||'',kind:'file',fileKey:r.file_path,mime:r.mime,fname:r.fname,size:r.size,created:r.created_at?new Date(r.created_at).getTime():0});
 async function loadLibrary(){const {data,error}=await sb.from('library').select('*').order('created_at',{ascending:false});if(!error)library=(data||[]).map(mapL)}
 async function loadContent(){const {data,error}=await sb.from('content').select('*').order('created_at',{ascending:false});if(!error)videos=(data||[]).map(mapV)}
 async function loadMyProgress(){const {data}=await sb.from('progress').select('*').eq('user_id',me.id);
@@ -263,6 +285,7 @@ async function loadAdminData(){
     fetchAll(()=>sb.from('profiles').select('*').eq('role','student').order('created_at')),
     fetchAll(()=>sb.from('progress').select('*').order('user_id')),
     fetchAll(()=>sb.from('activity_days').select('*').gte('day',since).order('user_id'))]);
+  try{const {data}=await sb.from('access_requests').select('*').order('created_at',{ascending:false});requests=data||[]}catch(_){requests=[]}
   users=ur.map(mapU);prog={};pr_.forEach(r=>{(prog[r.user_id]=prog[r.user_id]||{})[r.content_id]=mapP(r)});
   act={};users.forEach(u=>{act[u.id]={opens:u.opens,activeSec:u.activeSec,lastSeen:u.lastSeen,days:{}}});
   dr.forEach(r=>{if(act[r.user_id])act[r.user_id].days[r.day]=r.sec});
@@ -275,15 +298,15 @@ async function refreshSelf(){const {data}=await sb.from('profiles').select('*').
   sh.push('18px 28px 40px rgba(0,0,0,.6)');
   $('logo3d').style.textShadow=sh.join(',');
   const d=$('dnas');
-  for(let i=0;i<14;i++){const e=document.createElement('div');e.className='dna';e.textContent=['🧬','🔬','🌿','🦠'][i%4];
-    e.style.left=Math.random()*100+'%';e.style.animationDelay=(-Math.random()*7)+'s';e.style.animationDuration=(6+Math.random()*6)+'s';d.appendChild(e)}
+  
   setTimeout(()=>{if(!introClosed)closeIntro()},14000); // أمان
 })();
 let introClosed=false,introState='loading',introTimer=0;
 function introResolve(state){
   if(introState!=='loading')return;introState=state;clearTimeout(introTimer);
   if(state==='fallback'){const lg=$('logo3d');if(lg)lg.classList.add('show')}
-  setTimeout(()=>{if(!introClosed)closeIntro()},5500);          // المقدمة تفضل 5.5 ثانية بعد ما تظهر
+  let seen=false;try{seen=sessionStorage.getItem('ma_intro')==='1';sessionStorage.setItem('ma_intro','1')}catch(_){}
+  setTimeout(()=>{if(!introClosed)closeIntro()},seen?250:1900);
 }
 function closeIntro(){if(introClosed)return;introClosed=true;if(window._i3d)window._i3d.stop();const i=$('intro');i.classList.add('hide');setTimeout(()=>i.remove(),900);render()}
 
@@ -309,6 +332,29 @@ function authView(err=''){
 }
 function setupView(){return `<div class="wrap"><div class="title">Miss Amal Biology</div><div class="box"><h3 style="margin-bottom:10px">⚙️ المنصة محتاجة ربط بـ Supabase</h3>
   <p style="color:var(--mut);line-height:1.8">افتح الملف <b>index.html</b> وغيّر أول سطرين في السكريبت:<br><code>SUPABASE_URL</code> و <code>SUPABASE_KEY</code><br>وتابع خطوات ملف <b>SETUP.md</b>.</p></div></div>`}
+function removedMsg(n,ph){
+  window._rq={n,ph:ph||''};
+  const e=$('autherr');if(e)e.innerHTML='⛔ الحساب ده اتمسح من المنصة بواسطة الأدمن.<br><button class="btn sm" style="margin-top:8px" onclick="reqForm()">📨 ابعت طلب للأدمن</button>';
+  document.querySelectorAll('.box .btn').forEach(x=>x.disabled=false);
+}
+function reqForm(){
+  const r=window._rq||{};
+  showModal(`<h3 style="margin-bottom:6px">📨 طلب رجوع للمنصة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:12px">الأدمن هيشوف طلبك، ولو وافق هتقدر تسجّل حساب جديد.</div>
+  <label>الاسم</label><input id="rqn" value="${esc(r.n||'')}">
+  <label>رقمك</label><input id="rqp" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" value="${esc(r.ph||'')}">
+  <label>رسالة (اختياري)</label><input id="rqm" placeholder="اكتب سبب طلبك">
+  <div class="row"><button class="btn" id="rqs" onclick="sendReq()">إرسال الطلب</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
+}
+async function sendReq(){
+  const n=$('rqn').value.trim(),ph=normPhone($('rqp').value),m=$('rqm').value.trim();
+  if(!n)return alert('اكتب الاسم');
+  if(ph&&!okPhone(ph))return alert('الرقم غير صحيح');
+  const b=$('rqs');b.disabled=true;
+  const {data,error}=await sb.rpc('send_request',{p_name:n,p_phone:ph,p_msg:m});
+  b.disabled=false;if(error)return alert('حصلت مشكلة: '+errMsg(error)+'\nتأكد إن الأدمن شغّل migrate-removed.sql');
+  closeModal();
+  alert(data==='ok'?'تم إرسال طلبك للأدمن ✅\nلما يوافق هتقدر تسجّل من جديد.':data==='exists'?'طلبك وصل قبل كده ومستني رد الأدمن.':'الاسم ده مش في قائمة المحذوفين، جرّب تسجّل حساب جديد.');
+}
 function busy(b,m){const e=$('autherr');if(e)e.textContent=b?'جاري التحميل...':(m||'');document.querySelectorAll('.box .btn').forEach(x=>x.disabled=b)}
 async function doReg(){
   const n=$('fn').value.trim(),p=$('fp').value,g=$('fg').value,gp=$('fgp').value,ph=normPhone($('fph').value),pp=normPhone($('fpp').value);
@@ -322,9 +368,11 @@ async function doReg(){
     const {data:ex,error:e0}=await sb.rpc('login_email',{p_name:n});
     if(e0)return busy(false,'قاعدة البيانات مش جاهزة، شغّل ملف SQL في Supabase ('+errMsg(e0)+')');
     if(ex)return busy(false,'الاسم ده مستخدم قبل كده');
+    const {data:rm}=await sb.rpc('check_removed',{p_name:n,p_phone:ph});
+    if(rm===true)return removedMsg(n,ph);
     const email=await emailFor(n);
     const {data,error}=await sb.auth.signUp({email,password:p,options:{data:{name:n,grade:g,grp:gp,phone:ph,parent_phone:pp}}});
-    if(error)return busy(false,errMsg(error));
+    if(error){if(/REMOVED_STUDENT|Database error saving/i.test(error.message))return removedMsg(n,ph);return busy(false,errMsg(error))}
     if(!data.session)return busy(false,'لازم تقفل Confirm email من إعدادات Supabase (راجع SETUP.md)');
     await boot();
   }catch(e){busy(false,errMsg(e))}
@@ -336,7 +384,11 @@ async function doLogin(){
   try{
     const {data:email,error:e0}=await sb.rpc('login_email',{p_name:n});
     if(e0)return busy(false,'قاعدة البيانات مش جاهزة، شغّل ملف SQL في Supabase ('+errMsg(e0)+')');
-    if(!email)return busy(false,'الاسم ده مش مسجل. لو انت الأدمن راجع خطوة 4 في SETUP.md');
+    if(!email){
+      const {data:rm}=await sb.rpc('check_removed',{p_name:n,p_phone:null});
+      if(rm===true)return removedMsg(n);
+      return busy(false,'الاسم ده مش مسجل. لو انت الأدمن راجع خطوة 4 في SETUP.md');
+    }
     const {error}=await sb.auth.signInWithPassword({email,password:p});
     if(error)return busy(false,/not confirmed|rate/i.test(error.message)?errMsg(error):'الباسورد غلط');
     await boot();
@@ -438,7 +490,7 @@ async function boot(){
     const {data:{session}}=await sb.auth.getSession();
     if(!session){me=null;prof=null;ready=true;return render()}
     const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
-    if(!p){await sb.auth.signOut();me=null;authMsg='تعذر تحميل الحساب';ready=true;return render()}
+    if(!p){await sb.auth.signOut();me=null;authMsg='الحساب ده اتمسح أو مش موجود. لو اتمسح بواسطة الأدمن سجّل اسمك وابعت طلب من شاشة الدخول';ready=true;return render()}
     if(p.blocked){await sb.auth.signOut();me=null;authMsg='الحساب ده موقوف، كلّم المدرسة';ready=true;return render()}
     prof=mapU(p);me={id:p.id,admin:p.role==='admin'};
     await loadTeacher();
@@ -447,7 +499,7 @@ async function boot(){
   }catch(e){authMsg=errMsg(e)}
   ready=true;render();
 }
-async function go(v){await flushProg();if(v==='library')await loadLibrary();else if(v!=='profile')await Promise.all([loadContent(),loadMyProgress()]);view=v;menuOpen=false;render()}
+async function go(v){await flushProg();if(v==='library')await loadLibrary();else if(v!=='profile'&&Date.now()-lastLoad>45000){await Promise.all([loadContent(),loadMyProgress()]);lastLoad=Date.now()};view=v;menuOpen=false;render()}
 async function goA(t){adminTab=t;menuOpen=false;if(t==='library')await loadLibrary();else if(t!=='profile')await Promise.all([loadContent(),loadAdminData()]);render()}
 
 /* ---------- progress tracking ---------- */
@@ -496,14 +548,20 @@ function media(v,track){
   const tk=track?' data-track="1"':'';
   if(v.kind==='file'){
     const m=v.mime||'';
-    if(m.startsWith('video/'))return `<video data-fk="${esc(v.fileKey)}" data-item="${v.id}"${tk} controls playsinline preload="metadata"></video>`;
-    if(m.startsWith('image/'))return `<img data-fk="${esc(v.fileKey)}" data-item="${v.id}"${tk} style="width:100%;height:100%;object-fit:contain;cursor:zoom-in" onclick="imgClick(this,'${v.id}',${track?1:0})">`;
+    if(m.startsWith('video/'))return `<video data-fk="${esc(v.fileKey)}" data-item="${v.id}"${tk} controls playsinline preload="none"></video>`;
+    if(m.startsWith('image/'))return `<img loading="lazy" decoding="async" data-fk="${esc(v.fileKey)}" data-item="${v.id}"${tk} style="width:100%;height:100%;object-fit:contain;cursor:zoom-in" onclick="imgClick(this,'${v.id}',${track?1:0})">`;
     return `<div class="filebox"><div style="font-size:34px">📄</div><div style="margin:6px 0;word-break:break-all">${esc(v.fname||'ملف')}</div><a class="btn sm" data-fk="${esc(v.fileKey)}" data-item="${v.id}" target="_blank" rel="noopener" onclick="fileClick('${v.id}',${track?1:0})">⬇️ فتح / تحميل</a></div>`;
   }
   const y=ytId(v.url||'');
-  if(y){const o=location.protocol.startsWith('http')?'&origin='+encodeURIComponent(location.origin):'';
-    return `<iframe id="yt_${v.id}" data-yt="1" data-item="${v.id}"${tk} src="https://www.youtube.com/embed/${y}?enablejsapi=1${o}" allow="autoplay;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe>`}
+  if(y)return `<div class="yt" data-y="${y}" data-item="${v.id}"${tk} style="background-image:url(https://i.ytimg.com/vi/${y}/hqdefault.jpg)" onclick="playYT(this)"><span>▶</span></div>`;
   return `<video src="${esc(v.url||'')}" data-item="${v.id}"${tk} controls playsinline></video>`;
+}
+function playYT(el){
+  const o=location.protocol.startsWith('http')?'&origin='+encodeURIComponent(location.origin):'',id=el.dataset.item,tr=el.hasAttribute('data-track');
+  const fr=document.createElement('iframe');fr.id='yt_'+id;fr.dataset.yt='1';fr.dataset.item=id;if(tr)fr.dataset.track='1';
+  fr.allow='autoplay;encrypted-media;picture-in-picture;fullscreen';fr.allowFullscreen=true;
+  fr.src=`https://www.youtube.com/embed/${el.dataset.y}?enablejsapi=1&autoplay=1&playsinline=1${o}`;
+  el.replaceWith(fr);if(tr)loadYT(initYT);
 }
 function imgClick(el,id,t){if(t)markDone(id);showModal(`<img src="${el.src}" style="width:100%;border-radius:10px"><button class="btn ghost" style="margin-top:10px" onclick="closeModal()">إغلاق</button>`)}
 function fileClick(id,t){if(t)markDone(id)}
@@ -530,11 +588,13 @@ function loadYT(cb){
     window.onYouTubeIframeAPIReady=()=>{(window._ytq||[]).forEach(f=>f());window._ytq=[]}}
 }
 function initYT(){
-  document.querySelectorAll('iframe[data-yt][data-track]').forEach(fr=>{
-    const id=fr.dataset.item;let timer=null,w=0;
-    const pl=new YT.Player(fr.id,{events:{onStateChange:e=>{
-      if(e.data===1){if(!timer){timer=setInterval(()=>{addSec(id,1);w++;try{const d=pl.getDuration();if(d&&w>=d*.85&&pl.getCurrentTime()/d>=.95)markDoneOnce(id)}catch(_){}},1000);ytTimers.push(timer)}}
-      else{clearInterval(timer);timer=null;if(e.data===0){try{if(w>=pl.getDuration()*.85)markDoneOnce(id)}catch(_){}}}}}});
+  document.querySelectorAll('iframe[data-yt][data-track]:not([data-init])').forEach(fr=>{
+    fr.dataset.init='1';const id=fr.dataset.item;let timer=null,w=0,pl=null;
+    const start=()=>{if(timer)return;timer=setInterval(()=>{addSec(id,1);w++;try{const d=pl.getDuration();if(d&&w>=d*.85&&pl.getCurrentTime()/d>=.95)markDoneOnce(id)}catch(_){}},1000);ytTimers.push(timer)};
+    const stop=()=>{clearInterval(timer);timer=null};
+    pl=new YT.Player(fr.id,{events:{
+      onReady:()=>{try{if(pl.getPlayerState()===1)start()}catch(_){}},
+      onStateChange:e=>{if(e.data===1)start();else{stop();if(e.data===0){try{if(w>=pl.getDuration()*.85)markDoneOnce(id)}catch(_){}}}}}});
   });
 }
 function hydrate(){
@@ -561,23 +621,26 @@ function renderInner(){
 
 /* ---------- student ---------- */
 function studentShell(u){
-  const mine=videos.filter(v=>forMe(v,u));
+  const mine=videos.filter(v=>forMe(v,u)),by=c=>mine.filter(v=>v.cat===c);
   const nav=(k,l)=>`<a class="${view===k?'on':''}" onclick="go('${k}')">${l}</a>`;
+  const sec={home:['lesson','فيديوهات'],videos:['lesson','فيديوهات'],homework:['homework','فيديوهات الواجب'],exam:['exam','فيديوهات الإمتحانات']};
   let body='';
-  if(view==='home'||view==='videos'){
-    body=`${profileHead(u)}<h3 style="margin-bottom:12px">فيديوهات ${GP[u.group]} - ${GR[u.grade]}</h3>${progSummary(u,mine)}${vidCards(mine,true)}`;
+  if(sec[view]){
+    const [c,t]=sec[view],list=by(c);
+    body=`${view==='home'||view==='videos'?profileHead(u):''}<h3 style="margin-bottom:12px">${t} ${view==='home'||view==='videos'?GP[u.group]+' - '+GR[u.grade]:''}</h3>${progSummary(u,list)}${vidCards(list,true)}`;
   }else if(view==='library'){
-    body=libraryView();
+    body=libraryView(u);
   }else if(view==='profile'){
     body=`${profileHead(u)}${profileEditor(u)}`;
   }
-  return `<div class="layout"><div class="side ${menuOpen?'open':''}">
+  const tiles=view==='home'?`<div class="tiles"><button class="tile" onclick="go('library')"><b>📚</b>المكتبة<small>${library.length} ملف</small></button><button class="tile" onclick="go('homework')"><b>📝</b>فيديوهات الواجب<small>${by('homework').length} فيديو</small></button><button class="tile" onclick="go('exam')"><b>🎯</b>فيديوهات الإمتحانات<small>${by('exam').length} فيديو</small></button></div>`:'';
+  return `<div class="layout">${menuOpen?'<div class="sback" onclick="menuOpen=false;render()"></div>':''}<div class="side ${menuOpen?'open':''}">
     <div class="title" style="font-size:18px;margin:6px 0 14px">Miss Amal Biology</div>
-    ${nav('home','🏠 الرئيسية')}${nav('videos','🎬 فيديوهات مجموعتي')}${nav('library','📚 المكتبة')}${nav('profile','👤 البروفايل')}
+    ${nav('home','🏠 الرئيسية')}${nav('videos','🎬 فيديوهات مجموعتي')}${nav('homework','📝 فيديوهات الواجب')}${nav('exam','🎯 فيديوهات الإمتحانات')}${nav('library','📚 المكتبة')}${nav('profile','👤 البروفايل')}
     <h4>مرحلتي</h4><a class="on">${GR[u.grade]}</a>
     <h4>مجموعتي</h4><a class="on">${GP[u.group]}</a>
     <h4>&nbsp;</h4><a onclick="logout()" style="color:var(--danger)">🚪 تسجيل خروج</a>
-  </div><div class="main"><button class="menuBtn" onclick="menuOpen=!menuOpen;render()">☰ القائمة</button>${view==='home'?libBtn(false,"go('library')",library.length):''}${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
+  </div><div class="main"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button>${tiles}${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
 }
 function teacherCard(){
   const av=admin.avatarImg?`<img src="${esc(admin.avatarImg)}">`:admin.avatar;
@@ -613,17 +676,39 @@ function libList(admin){
   const qq=libQ.trim().toLowerCase(),list=library.filter(v=>!qq||v.title.toLowerCase().includes(qq)||(v.fname||'').toLowerCase().includes(qq));
   if(!library.length)return '<div class="empty">المكتبة فاضية لسه 📭</div>';
   if(!list.length)return '<div class="empty">مفيش نتائج للبحث 🔍</div>';
-  return `<div class="grid">${list.map(v=>`<div class="vid"><div class="v">${media(v,false)}</div><div class="t">${esc(v.title)}
-    <div>${(v.mime||'').startsWith('image/')?'<span class="tag">🖼️ صورة</span>':'<span class="tag">📄 PDF</span>'}${v.size?`<span class="tag">${szTxt(v.size)}</span>`:''}${v.created&&Date.now()-v.created<3*864e5?'<span class="tag st-new">🆕 جديد</span>':''}</div>
-    ${admin?`<div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="editLib('${v.id}')">✏️ تعديل</button><button class="btn red sm" onclick="delLib('${v.id}')">🗑 حذف</button></div>`:''}</div></div>`).join('')}</div>`;
+  return `<div class="grid">${list.map(v=>{const own=me&&v.uploader===me.id;return `<div class="vid"><div class="v">${media(v,false)}</div><div class="t">${esc(v.title)}
+    <div>${(v.mime||'').startsWith('image/')?'<span class="tag">🖼️ صورة</span>':'<span class="tag">📄 PDF</span>'}${admin?`<span class="tag">${GPA[v.grp]}</span>`:''}${v.by?`<span class="tag">👤 ${esc(v.by)}</span>`:''}${v.size?`<span class="tag">${szTxt(v.size)}</span>`:''}${v.created&&Date.now()-v.created<3*864e5?'<span class="tag st-new">🆕 جديد</span>':''}</div>
+    ${admin?`<div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="editLib('${v.id}')">✏️ تعديل</button><button class="btn red sm" onclick="delLib('${v.id}')">🗑 حذف</button></div>`:own?`<div class="row" style="margin-top:8px"><button class="btn red sm" onclick="delLib('${v.id}')">🗑 حذف صورتي</button></div>`:''}</div></div>`}).join('')}</div>`;
 }
 function libSearch(adm){return `<input placeholder="🔍 ابحث في المكتبة..." value="${esc(libQ)}" oninput="libQ=this.value;$('liblist').innerHTML=libList(${adm});hydrate()" style="margin-bottom:14px">`}
-function libraryView(){return `<h3 style="margin-bottom:6px">📚 المكتبة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:14px">ملفات PDF وصور متاحة لكل الطلاب في كل المجموعات</div>${libSearch(false)}<div id="liblist">${libList(false)}</div>`}
-function libraryAdminView(){return `<h3 style="margin-bottom:6px">📚 المكتبة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:14px">اللي بترفعه هنا بيظهر لكل الطلاب في كل المجموعات والمراحل</div>
+function libraryView(u){return `<h3 style="margin-bottom:6px">📚 المكتبة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:14px">ملفات وصور ${GP[u.group]} (وملفات لكل المجموعات)</div>
+  <div class="card"><b>📷 ضيف صورة لمجموعتك</b><div style="color:var(--mut);font-size:12px;margin:4px 0 8px">الصورة هتظهر لطلاب ${GP[u.group]} بس.</div>
+  <input id="lt" placeholder="عنوان الصورة (اختياري)"><input id="lf" type="file" multiple accept="image/*">
+  <button class="btn" id="laddbtn" onclick="addLibStudent()">رفع الصورة</button><div id="lmsg" style="color:var(--mut);font-size:13px;margin-top:8px"></div></div>
+  ${libSearch(false)}<div id="liblist">${libList(false)}</div>`}
+async function addLibStudent(){
+  const fs=[...($('lf').files||[])].filter(f=>f.type.startsWith('image/')),t=$('lt').value.trim();
+  if(!fs.length)return alert('اختار صورة');
+  const btn=$('laddbtn'),msg=$('lmsg');btn.disabled=true;let ok=0;
+  for(let i=0;i<fs.length;i++){
+    let path=null;
+    try{
+      msg.textContent=`جاري رفع ${i+1} من ${fs.length}...`;
+      const blob=await resizeBlob(fs[i],1600);
+      path=`libu/${me.id}/${crypto.randomUUID().slice(0,12)}.jpg`;
+      const {error}=await sb.storage.from('content').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+      const title=(fs.length===1&&t)?t:fs[i].name.replace(/\.[^.]+$/,'');
+      const {error:e2}=await sb.from('library').insert({title,file_path:path,mime:'image/jpeg',fname:fs[i].name,size:blob.size,grp:prof.group,uploader:me.id,by_name:prof.name});if(e2)throw e2;
+      ok++;
+    }catch(e){if(path)sb.storage.from('content').remove([path]);alert(`فشل رفع "${fs[i].name}": `+errMsg(e)+'\n(تأكد إن الأدمن شغّل migrate-sections.sql)')}
+  }
+  await loadLibrary();render();if(ok)alert('تم رفع الصورة ✅ وهتظهر لطلاب مجموعتك');
+}
+function libraryAdminView(){return `<h3 style="margin-bottom:6px">📚 المكتبة</h3><div style="color:var(--mut);font-size:13px;margin-bottom:14px">اختار المجموعة الي هتشوف الملفات. الطلاب كمان يقدروا يضيفوا صور لمجموعتهم وانت تقدر تمسح أي حاجة.</div>
   <div class="card"><b>➕ رفع ملفات جديدة</b>
   <label>العنوان (اختياري - لو رفعت أكتر من ملف بياخد كل ملف اسمه)</label><input id="lt" placeholder="مثال: ملخص الوراثة">
   <label>اختار PDF أو صور (من الملفات أو معرض الموبايل)</label><input id="lf" type="file" multiple accept="application/pdf,image/*">
-  <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:12px 0;color:var(--tx);font-size:14px"><input type="checkbox" id="lnotify" checked style="width:20px;height:20px;margin:0;accent-color:#e6bb58"> 🔔 ابعت إشعار للطلاب</label>
+  <label>المجموعة</label><select id="lgp">${opts(GPA,'all')}</select>
   <button class="btn" id="laddbtn" onclick="addLib()">رفع للمكتبة</button><div id="lmsg" style="color:var(--mut);font-size:13px;margin-top:8px"></div></div>
   <div style="margin-top:16px">${libSearch(true)}<div id="liblist">${libList(true)}</div></div>`}
 async function addLib(){
@@ -633,7 +718,7 @@ async function addLib(){
     if(!(f.type==='application/pdf'||f.type.startsWith('image/')))return alert('المسموح PDF أو صور بس: '+f.name);
     if(f.size>MAX_FILE)return alert('الملف أكبر من 50MB: '+f.name);
   }
-  const btn=$('laddbtn'),msg=$('lmsg');btn.disabled=true;let ok=0,lastTitle='';
+  const btn=$('laddbtn'),msg=$('lmsg'),lgrp=$('lgp').value;btn.disabled=true;let ok=0,lastTitle='';
   for(let i=0;i<fs.length;i++){
     const f=fs[i];let path=null;
     try{
@@ -642,22 +727,22 @@ async function addLib(){
       path=`lib/${crypto.randomUUID()}/${crypto.randomUUID().slice(0,8)}.${ext}`;
       const {error}=await sb.storage.from('content').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw error;
       const title=(fs.length===1&&t)?t:f.name.replace(/\.[^.]+$/,'');
-      const {error:e2}=await sb.from('library').insert({title,file_path:path,mime:f.type,fname:f.name,size:f.size});if(e2)throw e2;
+      const {error:e2}=await sb.from('library').insert({title,file_path:path,mime:f.type,fname:f.name,size:f.size,grp:$('lgp').value});if(e2)throw e2;
       ok++;lastTitle=title;
     }catch(e){if(path)sb.storage.from('content').remove([path]);alert(`فشل رفع "${f.name}": `+errMsg(e))}
   }
-  const wantN=$('lnotify')&&$('lnotify').checked;
+  const wantN=true;
   await loadLibrary();render();
   if(ok&&wantN){
-    try{const r=await callAdmin({action:'notify_library',title:lastTitle,count:ok});
+    try{const r=await callAdmin({action:'notify_library',title:lastTitle,count:ok,grp:lgrp});
       alert(r.devices?`تم الرفع ✅\nوصل الإشعار لـ ${r.sent} جهاز`:`تم الرفع ✅\nمفيش طالب مفعّل الإشعارات لسه.`)}
     catch(e){alert('تم الرفع ✅ لكن الإشعار ما اتبعتش: '+errMsg(e))}
   }
 }
 function editLib(id){const v=library.find(x=>x.id===id);
-  showModal(`<h3 style="margin-bottom:12px">تعديل العنوان</h3><input id="elt" value="${esc(v.title)}"><div class="row"><button class="btn" onclick="saveLib('${id}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
+  showModal(`<h3 style="margin-bottom:12px">تعديل</h3><label>العنوان</label><input id="elt" value="${esc(v.title)}"><label>المجموعة</label><select id="elg">${opts(GPA,v.grp)}</select><div class="row"><button class="btn" onclick="saveLib('${id}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
 async function saveLib(id){const t=$('elt').value.trim();if(!t)return alert('اكتب العنوان');
-  const {error}=await sb.from('library').update({title:t}).eq('id',id);if(error)return alert(errMsg(error));
+  const {error}=await sb.from('library').update({title:t,grp:$('elg').value}).eq('id',id);if(error)return alert(errMsg(error));
   closeModal();await loadLibrary();render()}
 async function delLib(id){const v=library.find(x=>x.id===id);if(!confirm('حذف "'+v.title+'" من المكتبة؟'))return;
   const {error}=await sb.from('library').delete().eq('id',id);if(error)return alert(errMsg(error));
@@ -760,13 +845,13 @@ async function callAdmin(body){
 }
 function adminShell(){
   const nav=(k,l)=>`<a class="${adminTab===k?'on':''}" onclick="goA('${k}')">${l}</a>`;
-  const body=adminTab==='dash'?dashView():adminTab==='students'?studentsView():adminTab==='videos'?videosView():adminTab==='track'?trackView():adminTab==='library'?libraryAdminView():adminProfileView();
-  return `<div class="layout"><div class="side ${menuOpen?'open':''}">
+  const body=adminTab==='dash'?dashView():adminTab==='students'?studentsView():adminTab==='videos'?videosView():adminTab==='track'?trackView():adminTab==='requests'?requestsView():adminTab==='library'?libraryAdminView():adminProfileView();
+  return `<div class="layout">${menuOpen?'<div class="sback" onclick="menuOpen=false;render()"></div>':''}<div class="side ${menuOpen?'open':''}">
     <div style="text-align:center;margin-bottom:12px"><div class="avatar" style="position:static;margin:0 auto 8px;width:72px;height:72px;font-size:36px">${aav()}</div><b>${esc(admin.display||prof.name)}</b><div style="color:var(--mut);font-size:12px">الأدمن</div></div>
-    ${nav('dash','📊 لوحة التحكم')}${nav('students','👥 الطلاب')}${nav('track','📈 متابعة الطلاب')}${nav('videos','🎬 الفيديوهات والملفات')}${nav('profile','⚙️ حسابي وكلمة المرور')}${nav('library','📚 المكتبة (رفع PDF / صور)')}
+    ${nav('dash','📊 لوحة التحكم')}${nav('students','👥 الطلاب')}${nav('requests','📨 طلبات الرجوع'+(requests.filter(r=>r.status==='pending').length?' ('+requests.filter(r=>r.status==='pending').length+')':''))}${nav('track','📈 متابعة الطلاب')}${nav('videos','🎬 الفيديوهات والملفات')}${nav('profile','⚙️ حسابي وكلمة المرور')}${nav('library','📚 المكتبة (رفع PDF / صور)')}
     <a onclick="goA(adminTab)">🔄 تحديث البيانات</a>
     <h4>&nbsp;</h4><a onclick="logout()" style="color:var(--danger)">🚪 تسجيل خروج</a>
-  </div><div class="main"><button class="menuBtn" onclick="menuOpen=!menuOpen;render()">☰ القائمة</button><div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
+  </div><div class="main"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
 }
 
 /* --- dashboard --- */
@@ -774,7 +859,8 @@ function dashView(){
   const c=f=>users.filter(f).length;
   const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
   const recent=[...users].slice(-6).reverse();
-  return `<h3 style="margin-bottom:12px">📊 لوحة التحكم</h3>
+  const pq=requests.filter(r=>r.status==='pending').length;
+  return `<h3 style="margin-bottom:12px">📊 لوحة التحكم</h3>${pq?`<div class="card" style="border-color:var(--gold);cursor:pointer" onclick="goA('requests')">📨 عندك <b>${pq}</b> طلب رجوع من طلاب محذوفين - اضغط للمراجعة</div>`:''}
   <div class="stats">${stat(users.length,'إجمالي الطلاب')}${stat(videos.length,'عدد الفيديوهات')}${stat(users.filter(u=>days7(u.id)>0).length,'نشطين آخر 7 أيام')}${stat(c(u=>u.blocked),'حسابات موقوفة')}</div>
   <div class="card scroll"><h4 style="margin-bottom:8px;color:var(--mut)">عدد الطلاب في كل مرحلة ومجموعة</h4><table>
     <tr><th></th>${Object.values(GP).map(v=>`<th>${v}</th>`).join('')}<th>الإجمالي</th></tr>
@@ -786,6 +872,21 @@ function dashView(){
   <div class="row"><button class="btn sm" onclick="goA('students')">إدارة الطلاب</button><button class="btn ghost sm" onclick="goA('videos')">إدارة الفيديوهات</button></div>`;
 }
 
+/* --- requests --- */
+function requestsView(){
+  const L=[...requests].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1));
+  const st={pending:'<span class="tag">⏳ مستني</span>',approved:'<span class="tag">✅ موافق</span>',rejected:'<span class="tag" style="color:var(--danger)">❌ مرفوض</span>'};
+  return `<h3 style="margin-bottom:6px">📨 طلبات الرجوع</h3><div style="color:var(--mut);font-size:13px;margin-bottom:14px">طلبات من طلاب انت مسحتهم. لما توافق، الطالب يقدر يسجّل حساب جديد بنفس الاسم.</div>
+  ${L.length?L.map(r=>`<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(r.name)}</b>${st[r.status]||''}<small style="color:var(--mut);margin-inline-start:auto">${new Date(r.created_at).toLocaleString('ar-EG')}</small></div>
+  ${r.phone?`<div style="margin-top:6px">${phoneLinks(r.phone)}</div>`:''}${r.message?`<div style="margin-top:6px;color:var(--mut)">${esc(r.message)}</div>`:''}
+  ${r.status==='pending'?`<div class="row" style="margin-top:10px"><button class="btn sm" onclick="reqAct('${r.id}',1)">✅ موافقة</button><button class="btn red sm" onclick="reqAct('${r.id}',0)">❌ رفض</button></div>`:`<div class="row" style="margin-top:10px"><button class="btn ghost sm" onclick="reqDel('${r.id}')">🗑 مسح</button></div>`}</div>`).join(''):'<div class="empty">مفيش طلبات 📭</div>'}`;
+}
+async function reqAct(id,ok){
+  const {error}=ok?await sb.rpc('approve_request',{p_id:id}):await sb.from('access_requests').update({status:'rejected'}).eq('id',id);
+  if(error)return alert(errMsg(error));
+  await loadAdminData();render();
+}
+async function reqDel(id){const {error}=await sb.from('access_requests').delete().eq('id',id);if(error)return alert(errMsg(error));await loadAdminData();render()}
 /* --- students --- */
 function studentsView(){
   return `<h3 style="margin-bottom:12px">👥 التحكم في الطلاب</h3>
@@ -854,7 +955,7 @@ async function toggleBlock(id){
   u.blocked=!u.blocked;stTable();
 }
 async function delUser(id){
-  if(!confirm('حذف الطالب نهائياً؟'))return;
+  if(!confirm('حذف الطالب؟\nمش هيقدر يدخل المنصة تاني إلا لو بعت طلب ووافقت عليه.'))return;
   try{await callAdmin({action:'delete',id});await loadAdminData();render()}catch(e){alert(errMsg(e))}
 }
 function exportCSV(){
@@ -872,14 +973,14 @@ function videosView(){
   <label>📱 أو اختار ملف من معرض الموبايل (فيديو / صورة / PDF / ملف تاني)</label>
   <input id="vf" type="file" accept="video/*,image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
   <div style="font-size:12px;color:var(--mut);margin:-6px 0 10px">لو اخترت ملف، هيتم استخدامه بدل الرابط. الحد الأقصى 50MB للملف (للفيديوهات الأكبر استخدم رابط يوتيوب Unlisted).</div>
+  <label>القسم</label><select id="vc">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
   <label>المرحلة</label><select id="vg">${opts(GRO,'3')}</select>
   <label>المجموعة</label><select id="vgp">${opts(GPA,'all')}</select>
-  <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:12px;color:var(--tx);font-size:14px"><input type="checkbox" id="vnotify" checked style="width:20px;height:20px;margin:0;accent-color:#e6bb58"> 🔔 ابعت إشعار للطلاب بالمحتوى الجديد</label>
   <div id="upmsg2" style="color:var(--ac);font-size:13px;margin-bottom:8px"></div>
   <button class="btn" id="addbtn" onclick="addVideo()">➕ إضافة</button></div>
   ${videos.length?`<div class="grid">${videos.map(v=>{
     const grp=users.filter(u=>forMe(v,u)),d=grp.filter(u=>stOf(u.id,v.id)==='done').length;
-    return `<div class="vid"><div class="v">${media(v,false)}</div><div class="t">${esc(v.title)}<div><span class="tag">${GRA[v.grade]}</span><span class="tag">${GPA[v.group]}</span><span class="tag">${v.kind==='file'?'📁 ملف':'🔗 رابط'}</span></div>
+    return `<div class="vid"><div class="v">${media(v,false)}</div><div class="t">${esc(v.title)}<div><span class="tag">${CATS[v.cat]}</span><span class="tag">${GRA[v.grade]}</span><span class="tag">${GPA[v.group]}</span><span class="tag">${v.kind==='file'?'📁 ملف':'🔗 رابط'}</span></div>
     <div style="font-size:12px;color:var(--mut);margin-top:6px">👁 شاهده ${d} من ${grp.length} طالب</div>
     <div class="row" style="margin:8px 0 0"><button class="btn ghost sm" onclick="editVideo('${v.id}')">✏️ تعديل</button><button class="btn red sm" onclick="delVideo('${v.id}')">🗑 حذف</button></div></div></div>`}).join('')}</div>`:'<div class="empty">لسه مفيش محتوى</div>'}`;
 }
@@ -889,7 +990,7 @@ async function addVideo(){
   if(!f&&!/^https?:\/\//i.test(u))return alert('الرابط لازم يبدأ بـ http أو https');
   if(f&&f.size>MAX_FILE)return alert('الملف أكبر من 50MB، استخدم رابط يوتيوب Unlisted بدلاً منه');
   if(!t)t=f?f.name:'بدون عنوان';
-  const row={title:t,grade:$('vg').value,grp:$('vgp').value};
+  const row={title:t,grade:$('vg').value,grp:$('vgp').value,cat:$('vc').value};
   const btn=$('addbtn');btn.disabled=true;let path=null;
   try{
     if(f){
@@ -899,7 +1000,7 @@ async function addVideo(){
       const {error}=await sb.storage.from('content').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw error;
       Object.assign(row,{kind:'file',file_path:path,mime:f.type||'application/octet-stream',fname:f.name,size:f.size});
     }else Object.assign(row,{kind:'link',url:u});
-    const wantNotify=$('vnotify')&&$('vnotify').checked;
+    const wantNotify=true;
     const {data:ins,error}=await sb.from('content').insert(row).select('id').single();if(error)throw error;
     await Promise.all([loadContent(),loadAdminData()]);render();
     if(wantNotify&&ins){
@@ -916,12 +1017,13 @@ function editVideo(id){
   const v=videos.find(x=>x.id===id);
   showModal(`<h3 style="margin-bottom:12px">تعديل</h3><label>العنوان</label><input id="et" value="${esc(v.title)}">
   ${v.kind==='file'?`<div style="color:var(--mut);font-size:13px;margin-bottom:12px">📁 ${esc(v.fname||'ملف')} (لتغيير الملف احذفه وأضفه من جديد)</div>`:`<label>الرابط</label><input id="eu" dir="ltr" value="${esc(v.url||'')}">`}
+  <label>القسم</label><select id="ec">${Object.entries(CATS).map(([k,l])=>`<option value="${k}"${v.cat===k?' selected':''}>${l}</option>`).join('')}</select>
   <label>المرحلة</label><select id="eg">${opts(GRO,'3')}</select><label>المجموعة</label><select id="egp">${opts(GPA,v.group)}</select>
   <div class="row"><button class="btn" onclick="saveVideo('${id}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
 }
 async function saveVideo(id){
   const v=videos.find(x=>x.id===id),t=$('et').value.trim();if(!t)return alert('اكتب العنوان');
-  const patch={title:t,grade:$('eg').value,grp:$('egp').value};
+  const patch={title:t,grade:$('eg').value,grp:$('egp').value,cat:$('ec').value};
   if(v.kind!=='file'){const u=$('eu').value.trim();if(!/^https?:\/\//i.test(u))return alert('الرابط لازم يبدأ بـ http أو https');patch.url=u}
   const {error}=await sb.from('content').update(patch).eq('id',id);if(error)return alert(errMsg(error));
   closeModal();await loadContent();render();
@@ -1012,7 +1114,7 @@ async function saveAdminName(){
 
 /* ---------- init ---------- */
 /* ---------- 3D / 4D effects ---------- */
-function buildBg(){
+function buildBg(){return;
   const bg=$('bg3d');if(!bg||document.body.classList.contains('lite'))return;
   let h='<div class="orb o1"></div><div class="orb o2"></div><div class="hwrap"><div class="helix">';
   for(let i=0;i<26;i++){const y=(i-13)*30,a=i*24;
@@ -1020,7 +1122,7 @@ function buildBg(){
   bg.innerHTML=h+'</div></div>';
   addEventListener('scroll',()=>{bg.style.setProperty('--sy',(scrollY*.06)+'px')},{passive:true});
 }
-function applyTilt(){
+function applyTilt(){return;
   if(document.body.classList.contains('lite'))return;
   document.querySelectorAll('.vid,.stat').forEach(el=>{
     if(el._tilt)return;el._tilt=1;
@@ -1033,79 +1135,8 @@ function applyTilt(){
     el.addEventListener('pointerleave',()=>{el.style.transform=''});
   });
 }
-/* مقدمة Three.js: نص ذهبي مجسم + DNA + جسيمات (لو فشلت بيفضل النص الـ CSS) */
-async function initIntro3D(){
-  if(document.body.classList.contains('lite')){introResolve('fallback');return}
-  introTimer=setTimeout(()=>introResolve('fallback'),5000);   // لو المجسم اتأخر أكتر من 5 ثواني نعرض النص الاحتياطي
-  try{
-    const THREE=await import('three');
-    const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
-    const {FontLoader}=await import('three/addons/loaders/FontLoader.js');
-    const {TextGeometry}=await import('three/addons/geometries/TextGeometry.js');
-    if(introClosed||introState!=='loading')return;
-    const font=await new Promise((res,rej)=>new FontLoader().load('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',res,undefined,rej));
-    if(introClosed||introState!=='loading')return;
-    const host=$('intro'),canvas=document.createElement('canvas');canvas.id='i3d';host.insertBefore(canvas,host.firstChild);
-    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.outputColorSpace=THREE.SRGBColorSpace;
-    const scene=new THREE.Scene();
-    scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
-    const cam=new THREE.PerspectiveCamera(38,1,.1,100);cam.position.set(0,0,16);
-    const key=new THREE.DirectionalLight(0xfff1cf,2.4);key.position.set(5,6,9);scene.add(key);
-    const rim=new THREE.DirectionalLight(0x22d3ee,1.6);rim.position.set(-7,1,4);scene.add(rim);
+function initIntro3D(){introResolve('fallback')}
 
-    const mk=(txt,size,mat)=>{const g=new TextGeometry(txt,{font,size,height:size*.38,curveSegments:10,bevelEnabled:true,bevelThickness:size*.045,bevelSize:size*.03,bevelSegments:6});
-      g.center();g.computeBoundingBox();return new THREE.Mesh(g,mat)};
-    const gold=new THREE.MeshPhysicalMaterial({color:0xe2b44a,metalness:1,roughness:.2,clearcoat:.5,clearcoatRoughness:.15,envMapIntensity:1.5});
-    const emer=new THREE.MeshPhysicalMaterial({color:0x14d68a,metalness:.35,roughness:.1,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.7});
-    const t1=mk('Miss Amal',1.5,gold),t2=mk('Biology',1.05,emer);t1.position.y=.95;t2.position.y=-.85;
-    const title=new THREE.Group();title.add(t1,t2);scene.add(title);
-    const w1=t1.geometry.boundingBox.max.x-t1.geometry.boundingBox.min.x;
-
-    // DNA helix
-    const helix=new THREE.Group(),N=34,R=1.7,sg=new THREE.SphereGeometry(.17,28,28),rg=new THREE.CylinderGeometry(.04,.04,2*R,10);
-    const mA=new THREE.MeshPhysicalMaterial({color:0x22d3ee,metalness:.1,roughness:.12,clearcoat:1,envMapIntensity:1.5,emissive:0x0a4a5a,emissiveIntensity:.7});
-    const mB=new THREE.MeshPhysicalMaterial({color:0xf5d98b,metalness:.9,roughness:.2,clearcoat:.6,envMapIntensity:1.4});
-    const mR=new THREE.MeshStandardMaterial({color:0x9fe8c8,metalness:.5,roughness:.35,transparent:true,opacity:.5});
-    for(let i=0;i<N;i++){
-      const g=new THREE.Group();g.position.y=(i-N/2)*.33;g.rotation.y=-i*.42;
-      const a=new THREE.Mesh(sg,mA);a.position.x=R;const b=new THREE.Mesh(sg,mB);b.position.x=-R;
-      const r=new THREE.Mesh(rg,mR);r.rotation.z=Math.PI/2;g.add(a,b,r);helix.add(g);
-    }
-    helix.position.z=-4;helix.rotation.z=.32;scene.add(helix);
-
-    // particles
-    const pc=300,pp=new Float32Array(pc*3);for(let i=0;i<pc*3;i++)pp[i]=(Math.random()-.5)*(i%3===2?10:22);
-    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
-    const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.06,color:0xbffcdc,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));
-    scene.add(pts);
-
-    let base=1,px=0,py=0,tx=0,ty=0;
-    const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-      const vw=2*Math.tan(cam.fov*Math.PI/360)*cam.position.z*cam.aspect;base=Math.min(1.15,vw*.86/w1)};
-    resize();addEventListener('resize',resize);
-    const onPtr=e=>{tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2};
-    const onGyro=e=>{if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/30));ty=Math.max(-1,Math.min(1,(e.beta-45)/30))};
-    addEventListener('pointermove',onPtr);addEventListener('deviceorientation',onGyro);
-
-    const clock=new THREE.Clock();let raf=0,shown=false;
-    const loop=()=>{
-      raf=requestAnimationFrame(loop);const t=clock.getElapsedTime(),k=1-Math.exp(-t*2.2);
-      px+=(tx-px)*.06;py+=(ty-py)*.06;
-      title.scale.setScalar(base*(.5+.5*k));
-      title.rotation.y=Math.sin(t*.7)*.3+px*.35+(1-k)*1.4;
-      title.rotation.x=-.06+py*.18+Math.sin(t*.5)*.04;
-      title.position.y=Math.sin(t*1.1)*.12;
-      helix.rotation.y=t*.45;pts.rotation.y=t*.02;pts.rotation.x=Math.sin(t*.1)*.05;
-      cam.position.x=px*.5;cam.position.y=-py*.3;cam.lookAt(0,0,0);
-      renderer.render(scene,cam);
-      if(!shown){shown=true;introResolve('ready')}
-    };
-    loop();
-    window._i3d={stop(){cancelAnimationFrame(raf);removeEventListener('resize',resize);removeEventListener('pointermove',onPtr);removeEventListener('deviceorientation',onGyro);try{renderer.dispose();canvas.remove()}catch(_){}}};
-  }catch(e){console.warn('3D intro unavailable, using CSS fallback',e);introResolve('fallback')}
-}
 
 buildBg();initIntro3D();
 registerSW();
