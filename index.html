@@ -227,6 +227,12 @@ tr:hover td{background:rgba(255,255,255,.025)}
 </style>
 </head>
 <body>
+<script>
+/* لو حصل خطأ في الصفحة يظهر هنا بدل ما المنصة تقف من غير سبب */
+(function(){function show(m){try{var d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:999;background:#7f1d1d;color:#fff;font:12px/1.5 monospace;padding:10px;border-radius:10px;direction:ltr;max-height:40vh;overflow:auto';document.body.appendChild(d)}d.textContent+=m+'\n'}catch(_){}}
+window.addEventListener('error',function(e){show('Error: '+e.message+' ('+(e.lineno||'')+':'+(e.colno||'')+')')});
+window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.reason&&e.reason.message||e.reason))})})();
+</script>
 
 <div id="bg3d"></div>
 
@@ -879,7 +885,7 @@ let fGroup='all',fGrade='all',q='';
 const aav=()=>prof&&prof.avatarImg?`<img src="${esc(prof.avatarImg)}">`:(prof?prof.avatar:'👩‍🏫');
 async function callAdmin(body){
   const {data,error}=await sb.functions.invoke('admin-api',{body});
-  if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}throw new Error(m)}
+  if(error){if(error.name==='FunctionsFetchError')throw new Error('الـ Edge Function (admin-api) مش بترد.\nافتح Supabase ← Edge Functions ← admin-api وتأكد إنها Deployed، وشوف تبويب Logs.');let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}throw new Error(m)}
   if(data&&data.error)throw new Error(data.error);return data;
 }
 function adminShell(){
@@ -1148,21 +1154,4 @@ function adminProfileView(){
 }
 async function saveAdminName(){
   const n=$('an').value.trim();if(!n)return alert('اكتب اسم');
-  try{await updateSelf({name:n,display_name:$('ad').value.trim()||'Miss Amal'});alert('تم الحفظ ✅')}catch(e){alert(errMsg(e))}
-}
-
-/* ---------- init ---------- */
-/* ---------- 3D / 4D effects ---------- */
-function buildBg(){return;
-  const bg=$('bg3d');if(!bg||document.body.classList.contains('lite'))return;
-  let h='<div class="orb o1"></div><div class="orb o2"></div><div class="hwrap"><div class="helix">';
-  for(let i=0;i<26;i++){const y=(i-13)*30,a=i*24;
-    h+=`<div class="rung" style="transform:translateY(${y}px) rotateY(${a}deg)"><i class="sa" style="--a:${a}deg"><u></u></i><b></b><i class="sb" style="--a:${a}deg"><u></u></i></div>`}
-  bg.innerHTML=h+'</div></div>';
-  addEventListener('scroll',()=>{bg.style.setProperty('--sy',(scrollY*.06)+'px')},{passive:true});
-}
-function applyTilt(){return;
-  if(document.body.classList.contains('lite'))return;
-  document.querySelectorAll('.vid,.stat').forEach(el=>{
-    if(el._tilt)return;el._tilt=1;
-    el
+  try{await updateSelf({name:n,display_name:$('ad').value.trim()||'Miss 
