@@ -24,6 +24,18 @@ if((navigator.hardwareConcurrency||8)<=3||(navigator.deviceMemory||8)<=2||matchM
 /* ---------- state ---------- */
 let me=null,prof=null,users=[],videos=[],prog={},act={},ready=false,authMsg='';
 let admin={display:'Miss Amal',avatar:'👩‍🏫',avatarImg:''}; // بيانات المدرسة الظاهرة للطلاب
+const THEMES={green:['linear-gradient(135deg,#34d399,#0f4a3a)','الأخضر','#04120e'],pink:['linear-gradient(135deg,#f9a8d4,#be185d)','وردي','#1f0614'],red:['linear-gradient(135deg,#f87171,#991b1b)','أحمر','#1c0505'],black:['linear-gradient(135deg,#6b7280,#000)','أسود','#000000'],white:['linear-gradient(135deg,#fff,#cfe6dc)','أبيض','#f6fbf8'],gold:['linear-gradient(135deg,#f5d98b,#a8741a)','دهبي','#17110a']};
+function curTheme(){return document.documentElement.getAttribute('data-theme')||'green'}
+function setTheme(k){
+  if(k==='green')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',k);
+  try{localStorage.setItem('ma_theme',k)}catch(_){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[k][2];
+  themeModal();
+}
+function themeModal(){
+  const c=curTheme();
+  showModal(`<h3>🎨 ثيم المنصة</h3><div style="color:var(--mut);font-size:12px;margin-top:2px">اللون بيتحفظ على جهازك</div><div class="thg">${Object.entries(THEMES).map(([k,v])=>`<button class="thc ${c===k?'on':''}" onclick="setTheme('${k}')"><i style="background:${v[0]}"></i>${v[1]}${c===k?' ✓':''}</button>`).join('')}</div><button class="btn ghost" onclick="closeModal()">تمام</button>`);
+}
 const CATS={lesson:'🎬 شرح',exam:'🎯 امتحان'};
 let requests=[],lastLoad=0,view='home',adminTab='dash',menuOpen=false,authTab='login',library=[],libQ='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -56,7 +68,7 @@ function errMsg(e){const m=(e&&e.message)||String(e);
 /* ---------- loaders ---------- */
 async function loadTeacher(){const {data}=await sb.from('profiles').select('display_name,avatar,avatar_url').eq('role','admin').limit(1);
   if(data&&data[0])admin={display:data[0].display_name||'Miss Amal',avatar:data[0].avatar||'👩‍🏫',avatarImg:data[0].avatar_url||''}}
-const mapL=r=>({id:r.id,title:r.title,grp:r.grp||'all',uploader:r.uploader||null,by:r.by_name||'',kind:'file',fileKey:r.file_path,mime:r.mime,fname:r.fname,size:r.size,created:r.created_at?new Date(r.created_at).getTime():0});
+const mapL=r=>({id:r.id,album:r.album||null,thumb:r.thumb||'',pos:r.pos||0,title:r.title,grp:r.grp||'all',uploader:r.uploader||null,by:r.by_name||'',kind:'file',fileKey:r.file_path,mime:r.mime,fname:r.fname,size:r.size,created:r.created_at?new Date(r.created_at).getTime():0});
 async function loadLibrary(){const {data,error}=await sb.from('library').select('*').order('created_at',{ascending:false});if(!error)library=(data||[]).map(mapL)}
 async function loadContent(){const {data,error}=await sb.from('content').select('*').order('created_at',{ascending:false});if(!error)videos=(data||[]).map(mapV)}
 async function loadMyProgress(){const {data}=await sb.from('progress').select('*').eq('user_id',me.id);
@@ -275,14 +287,14 @@ async function boot(){
     if(!p){await sb.auth.signOut();me=null;authMsg='الحساب ده اتمسح أو مش موجود. لو اتمسح بواسطة الأدمن سجّل اسمك وابعت طلب من شاشة الدخول';ready=true;return render()}
     if(p.blocked){await sb.auth.signOut();me=null;authMsg='الحساب ده موقوف، كلّم المدرسة';ready=true;return render()}
     prof=mapU(p);me={id:p.id,admin:p.role==='admin'};
-    await loadTeacher();
-    if(me.admin){adminTab='dash';await Promise.all([loadContent(),loadLibrary(),loadAdminData()])}
-    else{view='home';await Promise.all([loadContent(),loadLibrary(),loadMyProgress()]);sb.rpc('start_session').then(()=>{},()=>{});startTimers();checkPush()}
+    if(me.admin){adminTab='dash';await Promise.all([loadTeacher(),loadContent(),loadLibrary(),loadAdminData()]);adminLoaded=Date.now()}
+    else{view='home';await Promise.all([loadTeacher(),loadContent(),loadLibrary(),loadMyProgress()]);lastLoad=Date.now();sb.rpc('start_session').then(()=>{},()=>{});startTimers();checkPush()}
   }catch(e){authMsg=errMsg(e)}
   ready=true;render();
 }
-async function go(v){await flushProg();if(v==='library')await loadLibrary();else if(v!=='profile'&&Date.now()-lastLoad>45000){await Promise.all([loadContent(),loadMyProgress()]);lastLoad=Date.now()};view=v;menuOpen=false;render()}
-async function goA(t){adminTab=t;menuOpen=false;if(t==='library')await loadLibrary();else if(t!=='profile')await Promise.all([loadContent(),loadAdminData()]);render()}
+async function go(v){await flushProg();if(v==='library'){if(!library.length||Date.now()-lastLoad>45000)await loadLibrary()}else if(v!=='profile'&&Date.now()-lastLoad>45000){await Promise.all([loadContent(),loadMyProgress()]);lastLoad=Date.now()};view=v;menuOpen=false;render()}
+let adminLoaded=0;
+async function goA(t,force){adminTab=t;menuOpen=false;if(t==='library'){if(force||!library.length)await loadLibrary()}else if(t!=='profile'&&(force||Date.now()-adminLoaded>45000)){await Promise.all([loadContent(),loadAdminData()]);adminLoaded=Date.now()}render()}
 
 /* ---------- progress tracking ---------- */
 let ytTimers=[];const pend={};
@@ -312,17 +324,24 @@ function opts(map,cur,all){return (all?`<option value="all">${all}</option>`:'')
 function showModal(html){$('mroot').innerHTML=`<div class="mback" onclick="if(event.target===this)closeModal()"><div class="mbox">${html}</div></div>`}
 function closeModal(){const m=$('mroot');if(m)m.innerHTML=''}
 function miniAv(u){return `<span class="mini">${u.avatarImg?`<img src="${esc(u.avatarImg)}">`:u.avatar}</span>`}
-function resizeBlob(f,max){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),img=new Image();
+function resizeBlob(f,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),img=new Image();
   img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('تعذر معالجة الصورة')),'image/jpeg',.82)};
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('تعذر معالجة الصورة')),'image/jpeg',q||.82)};
   img.onerror=()=>rej(new Error('تعذر قراءة الصورة'));img.src=url})}
 async function putPublic(path,blob,type){
   const {error}=await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:type,cacheControl:'3600'});if(error)throw error;
   return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
-const sigCache={};
-async function signed(path){const c=sigCache[path];if(c&&c.exp>Date.now())return c.url;
-  const {data,error}=await sb.storage.from('content').createSignedUrl(path,3600);if(error||!data)return null;
-  sigCache[path]={url:data.signedUrl,exp:Date.now()+3300e3};return data.signedUrl}
+const sigCache=(()=>{try{const o=JSON.parse(localStorage.getItem('ma_sig')||'{}'),n=Date.now();for(const k in o)if(o[k].exp<=n)delete o[k];return o}catch(_){return {}}})();
+function saveSig(){try{localStorage.setItem('ma_sig',JSON.stringify(sigCache))}catch(_){}}
+async function signMany(paths){
+  const need=[...new Set(paths)].filter(p=>!(sigCache[p]&&sigCache[p].exp>Date.now()));
+  if(need.length){
+    const {data,error}=await sb.storage.from('content').createSignedUrls(need,3600);
+    if(!error&&data)data.forEach((r,i)=>{if(r&&r.signedUrl)sigCache[r.path||need[i]]={url:r.signedUrl,exp:Date.now()+3300e3}});
+    saveSig();
+  }
+}
+async function signed(path){await signMany([path]);const c=sigCache[path];return c?c.url:null}
 
 /* ---------- content rendering (YouTube / files) ---------- */
 function ytId(url){const m=String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:null}
@@ -335,7 +354,7 @@ function media(v,track){
     return `<div class="filebox"><div style="font-size:34px">📄</div><div style="margin:6px 0;word-break:break-all">${esc(v.fname||'ملف')}</div><a class="btn sm" data-fk="${esc(v.fileKey)}" data-item="${v.id}" target="_blank" rel="noopener" onclick="fileClick('${v.id}',${track?1:0})">⬇️ فتح / تحميل</a></div>`;
   }
   const y=ytId(v.url||'');
-  if(y)return `<div class="yt" data-y="${y}" data-item="${v.id}"${tk} style="background-image:url(https://i.ytimg.com/vi/${y}/hqdefault.jpg)" onclick="playYT(this)"><span>▶</span></div>`;
+  if(y)return `<div class="yt" data-y="${y}" data-item="${v.id}"${tk} style="background-image:url(https://i.ytimg.com/vi/${y}/mqdefault.jpg)" onclick="playYT(this)"><span>▶</span></div>`;
   return `<video src="${esc(v.url||'')}" data-item="${v.id}"${tk} controls playsinline></video>`;
 }
 function playYT(el){
@@ -382,13 +401,14 @@ function initYT(){
 function hydrate(){
   ytTimers.forEach(clearInterval);ytTimers=[];
   if(!sb)return;
-  document.querySelectorAll('[data-fk]').forEach(async el=>{
-    try{const url=await signed(el.dataset.fk);
+  const els=[...document.querySelectorAll('[data-fk]')];
+  if(els.length)signMany(els.map(e=>e.dataset.fk)).then(()=>els.forEach(el=>{
+    try{const c=sigCache[el.dataset.fk],url=c&&c.url;
       if(!url){const par=el.parentElement;if(par)par.innerHTML='<div class="filebox">⚠️ الملف غير متاح</div>';return}
       if(el.tagName==='A')el.href=url;else el.src=url;
       if(el.tagName==='VIDEO'&&el.dataset.track)trackVideo(el);
     }catch(e){}
-  });
+  })).catch(()=>{});
   document.querySelectorAll('video[data-track]:not([data-fk])').forEach(trackVideo);
   if(document.querySelector('iframe[data-yt][data-track]'))loadYT(initYT);
 }
@@ -421,14 +441,15 @@ function studentShell(u){
     <h4>مرحلتي</h4><a class="on">${GR[u.grade]}</a>
     <h4>مجموعتي</h4><a class="on">${GP[u.group]}</a>
     <h4>&nbsp;</h4><a onclick="logout()" style="color:var(--danger)">🚪 تسجيل خروج</a>
-  </div><div class="main"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button>${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
+  </div><div class="main"><div class="topbar"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><button class="themeBtn" aria-label="الثيم" onclick="themeModal()">🎨</button></div>${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
 }
 function teacherCard(){
   const av=admin.avatarImg?`<img src="${esc(admin.avatarImg)}">`:admin.avatar;
   return `<div class="tcard"><div class="mini big">${av}</div><div><b>${esc(admin.display||'Miss Amal')}</b><div style="font-size:12px;color:var(--mut)">مدرّسة الأحياء 🧬</div></div></div>`;
 }
 function profileHead(u){
-  const bv=u.banner.t==='video'?`<video src="${esc(u.banner.v)}" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px"></video>`:'';
+  const play=me&&me.admin?adminTab==='profile':view==='profile';
+  const bv=u.banner.t==='video'?`<video src="${esc(u.banner.v)}" ${play?'autoplay':'preload="metadata"'} muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px"></video>`:'';
   return `<div class="banner ${bannerCls(u.banner)}" ${bannerStyle(u.banner)}>${bv}<div class="avatar">${avatarHTML(u)}</div><div class="pname">${esc(u.name)}<span>${u.grade?GR[u.grade]+' • '+GP[u.group]:'المدرّسة'}</span></div></div>`;
 }
 function profileEditor(u){
@@ -439,7 +460,7 @@ function profileEditor(u){
   ${u.avatarImg?'<button class="btn ghost sm" onclick="setAvatar(\''+u.avatar+'\')">شيل الصورة</button>':''}</div>
   <div class="card"><h3 style="margin-bottom:12px">البانر المتحرك</h3>
   <div class="bns">${BNS.map(b=>`<div class="${b} ${u.banner.t==='preset'&&u.banner.v===b?'on':''}" onclick="setBanner('${b}')"></div>`).join('')}</div>
-  <label>🎬 اختار صورة أو فيديو من المعرض للبانر (الفيديو لحد 30MB وبيشتغل تلقائي بدون صوت)</label><input type="file" accept="image/*,video/*" onchange="upImg(this,'banner')">
+  <label>🎬 اختار صورة أو فيديو من المعرض للبانر (الفيديو لحد 10MB وبيشتغل في صفحة البروفايل بدون صوت)</label><input type="file" accept="image/*,video/*" onchange="upImg(this,'banner')">
   <div id="upmsg" style="color:var(--ac);font-size:13px"></div></div>
   <div class="card"><h3 style="margin-bottom:12px">🔑 تغيير كلمة المرور</h3><label>الباسورد الحالي</label><input id="mp0" type="password"><label>الباسورد الجديد (6 على الأقل)</label><input id="mp1" type="password"><label>تأكيد الباسورد الجديد</label><input id="mp2" type="password"><button class="btn" onclick="changePass('mp')">تغيير كلمة المرور</button></div>`;
 }
@@ -451,99 +472,158 @@ async function setAvatar(a){try{await updateSelf({avatar:a,avatar_url:null})}cat
 async function setBanner(b){try{await updateSelf({banner_type:'preset',banner_val:b})}catch(e){alert(errMsg(e))}}
 
 /* ---------- Library (المكتبة) ---------- */
-const libBtn=(on,fn,n)=>`<button class="libBtn ${on?'on':''}" onclick="${fn}">📚 المكتبة<small>${n} ملف</small></button>`;
-function szTxt(b){return b?(b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'):''}
-function uploadCard(o){
-  return `<div class="upl"><div class="upl-h"><span class="upl-ic">${o.icon}</span><div><b>${o.title}</b><small>${o.sub}</small></div></div>
-  <label class="drop" id="ldrop" for="lf"><span class="drop-ic">⬆️</span><b>اضغط لاختيار ${o.what}</b><small>${o.hint}</small></label>
-  <input id="lf" type="file" multiple accept="${o.accept}" hidden onchange="lfPrev()">
-  <div class="prev" id="lprev"></div><div class="pcount" id="lcount"></div>
-  ${o.extra||''}
-  <input id="lt" placeholder="✍️ عنوان (اختياري)">
-  <button class="btn" id="laddbtn" onclick="${o.fn}">${o.btn}</button>
-  <div class="pbar" id="lpbar"><i id="lpb"></i></div><div id="lmsg" style="color:var(--mut);font-size:13px;margin-top:8px;text-align:center"></div></div>`;
+/* ---------- Library (المكتبة) ---------- */
+async function prepFile(f){
+  return {blob:f,type:f.type||'application/octet-stream',ext:(f.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin',size:f.size};
 }
+function szTxt(b){return b?(b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'):''}
+const isImg=v=>(v.mime||'').startsWith('image/');
+const uid8=()=>crypto.randomUUID().slice(0,10);
+
+/* شريط الرفع الصغير */
+function uploadBar(o){
+  return `<div class="up2"><label class="up2-btn" for="lf"><span class="up2-ic">${o.icon}</span><span class="up2-tx"><b>${o.title}</b><small>${o.sub}</small></span><span class="up2-plus">＋</span></label>
+  <input id="lf" type="file" multiple accept="${o.accept}" hidden onchange="lfPrev()">
+  <div class="up2-panel" id="lpanel" hidden>
+    <div class="prev" id="lprev"></div><div class="pcount" id="lcount"></div>
+    ${o.extra||''}
+    <input id="lt" placeholder="✍️ عنوان (اختياري)">
+    <div class="up2-act"><button class="btn sm" id="laddbtn" onclick="${o.fn}">${o.btn}</button><button class="btn ghost sm" onclick="lfClear()">إلغاء</button></div>
+    <div class="pbar" id="lpbar"><i id="lpb"></i></div><div id="lmsg" class="up2-msg"></div>
+  </div></div>`;
+}
+function lfClear(){const i=$('lf');if(i){i.value='';lfPrev()}}
 function lfPrev(){
   const inp=$('lf'),box=$('lprev'),fs=[...inp.files];box.innerHTML='';
-  $('ldrop').classList.toggle('has',fs.length>0);
+  $('lpanel').hidden=!fs.length;
   fs.forEach((f,i)=>{
     const d=document.createElement('div');d.className='pv';
     if(f.type.startsWith('image/')){const im=document.createElement('img');im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);d.appendChild(im)}
-    else d.innerHTML=`<span>📄</span>${esc((f.name.split('.').pop()||'').toUpperCase())}`;
+    else d.innerHTML=`<span>📄</span>`;
     const x=document.createElement('i');x.textContent='✕';x.onclick=()=>{const dt=new DataTransfer();fs.forEach((g,j)=>{if(j!==i)dt.items.add(g)});inp.files=dt.files;lfPrev()};d.appendChild(x);box.appendChild(d);
   });
-  $('lcount').textContent=fs.length?`✅ تم اختيار ${fs.length} ${fs.length>1?'ملفات':'ملف'}`:'';
+  $('lcount').textContent=fs.length?`${fs.length} ${fs.length>1?'ملفات هتترفع مع بعض':'ملف'}`:'';
 }
 function lprog(a,b){const bar=$('lpbar');if(bar)bar.classList.add('on');const e=$('lpb');if(e)e.style.width=Math.round(a/b*100)+'%'}
+
+/* تجميع الصور المرفوعة مع بعض في ألبوم واحد */
+function libGroups(){
+  const map=new Map();
+  for(const v of library){const k=v.album||v.id;let g=map.get(k);if(!g){g={key:k,items:[]};map.set(k,g)}g.items.push(v)}
+  return [...map.values()].map(g=>{g.items.sort((a,b)=>(a.pos||0)-(b.pos||0));const f=g.items[0];
+    return Object.assign(g,{title:f.title,by:f.by,uploader:f.uploader,grp:f.grp,img:isImg(f),created:Math.max(...g.items.map(x=>x.created||0))})}).sort((a,b)=>b.created-a.created);
+}
+function libCard(g,admin){
+  const n=g.items.length,can=admin||(me&&g.uploader===me.id),fresh=g.created&&Date.now()-g.created<3*864e5;
+  const menu=can?`<div class="kebab"><button class="kb" aria-label="خيارات" onclick="kebab(event,'${g.key}')">⋮</button><div class="kmenu" id="km_${g.key}" hidden>${admin?`<button onclick="editAlbum('${g.key}')">✏️ تعديل</button>`:''}<button class="dng" onclick="delAlbum('${g.key}')">🗑 ${g.img?'Delete photos':'Delete file'}</button></div></div>`:'';
+  let body;
+  if(g.img){
+    const sh=g.items.slice(0,4);
+    body=`<div class="mos m${Math.min(n,4)}">${sh.map((v,i)=>`<div class="c" onclick="openLB('${g.key}',${i})"><img loading="lazy" decoding="async" alt="" data-fk="${esc(v.thumb||v.fileKey)}">${i===3&&n>4?`<em>+${n-4}</em>`:''}</div>`).join('')}</div>`;
+  }else body=`<div class="pdfw">${media(g.items[0],false)}</div>`;
+  return `<div class="alb"><div class="alb-h"><div class="alb-t"><b>${esc(g.title)}</b><small>${g.by?'👤 '+esc(g.by)+' • ':''}${g.img?'🖼️ '+n+(n>1?' صور':' صورة'):'📄 PDF'}${admin?' • '+GPA[g.grp]:''}${fresh?' • 🆕':''}</small></div>${menu}</div>${body}</div>`;
+}
 function libList(admin){
-  const qq=libQ.trim().toLowerCase(),list=library.filter(v=>!qq||v.title.toLowerCase().includes(qq)||(v.fname||'').toLowerCase().includes(qq));
+  const qq=libQ.trim().toLowerCase(),gs=libGroups().filter(g=>!qq||g.title.toLowerCase().includes(qq)||(g.by||'').toLowerCase().includes(qq)||g.items.some(v=>(v.fname||'').toLowerCase().includes(qq)));
   if(!library.length)return '<div class="empty">المكتبة فاضية لسه 📭</div>';
-  if(!list.length)return '<div class="empty">مفيش نتائج للبحث 🔍</div>';
-  return `<div class="grid">${list.map(v=>{const own=me&&v.uploader===me.id;return `<div class="vid"><div class="v">${media(v,false)}</div><div class="t">${esc(v.title)}
-    <div>${(v.mime||'').startsWith('image/')?'<span class="tag">🖼️ صورة</span>':'<span class="tag">📄 PDF</span>'}${admin?`<span class="tag">${GPA[v.grp]}</span>`:''}${v.by?`<span class="tag">👤 ${esc(v.by)}</span>`:''}${v.size?`<span class="tag">${szTxt(v.size)}</span>`:''}${v.created&&Date.now()-v.created<3*864e5?'<span class="tag st-new">🆕 جديد</span>':''}</div>
-    ${admin?`<div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="editLib('${v.id}')">✏️ تعديل</button><button class="btn red sm" onclick="delLib('${v.id}')">🗑 حذف</button></div>`:own?`<div class="row" style="margin-top:8px"><button class="btn red sm" onclick="delLib('${v.id}')">🗑 حذف صورتي</button></div>`:''}</div></div>`}).join('')}</div>`;
+  if(!gs.length)return '<div class="empty">مفيش نتائج للبحث 🔍</div>';
+  return `<div class="libgrid">${gs.map(g=>libCard(g,admin)).join('')}</div>`;
 }
-function libSearch(adm){return `<input placeholder="🔍 ابحث في المكتبة..." value="${esc(libQ)}" oninput="libQ=this.value;$('liblist').innerHTML=libList(${adm});hydrate()" style="margin-bottom:14px">`}
-function libraryView(u){return `<div class="lhero"><span class="upl-ic">📚</span><div><h3>المكتبة</h3><small>ملفات وصور ${GP[u.group]} وملفات لكل المجموعات</small></div></div>
-  ${uploadCard({icon:'📷',title:'ضيف صورة لمجموعتك',sub:'هتظهر لطلاب '+GP[u.group]+' بس',what:'الصور',hint:'من معرض الموبايل • JPG / PNG',accept:'image/*',fn:'addLibStudent()',btn:'📤 رفع الصور'})}
+function libSearch(adm){return `<input class="lsearch" placeholder="🔍 ابحث في المكتبة..." value="${esc(libQ)}" oninput="libQ=this.value;$('liblist').innerHTML=libList(${adm});hydrate()">`}
+function libraryView(u){return `<div class="lhead"><h3>📚 المكتبة</h3><small>${GP[u.group]} + الملفات العامة</small></div>
+  ${uploadBar({icon:'📷',title:'ضيف صور',sub:'هتظهر لطلاب '+GP[u.group]+' بس',accept:'image/*',fn:'addLibStudent()',btn:'📤 رفع'})}
   ${libSearch(false)}<div id="liblist">${libList(false)}</div>`}
-async function addLibStudent(){
-  const fs=[...($('lf').files||[])].filter(f=>f.type.startsWith('image/')),t=$('lt').value.trim();
-  if(!fs.length)return alert('اختار صورة');
-  const btn=$('laddbtn'),msg=$('lmsg');btn.disabled=true;let ok=0;
-  for(let i=0;i<fs.length;i++){
-    let path=null;
-    try{
-      msg.textContent=`جاري رفع ${i+1} من ${fs.length}...`;lprog(i,fs.length);
-      const blob=await resizeBlob(fs[i],1600);
-      path=`libu/${me.id}/${crypto.randomUUID().slice(0,12)}.jpg`;
-      const {error}=await sb.storage.from('content').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
-      const title=(fs.length===1&&t)?t:fs[i].name.replace(/\.[^.]+$/,'');
-      const {error:e2}=await sb.from('library').insert({title,file_path:path,mime:'image/jpeg',fname:fs[i].name,size:blob.size,grp:prof.group,uploader:me.id,by_name:prof.name});if(e2)throw e2;
-      ok++;
-    }catch(e){if(path)sb.storage.from('content').remove([path]);alert(`فشل رفع "${fs[i].name}": `+errMsg(e)+'\n(تأكد إن الأدمن شغّل migrate-sections.sql)')}
-  }
-  lprog(1,1);await loadLibrary();render();if(ok)alert('تم رفع الصورة ✅ وهتظهر لطلاب مجموعتك');
-}
-function libraryAdminView(){return `<div class="lhero"><span class="upl-ic">📚</span><div><h3>المكتبة</h3><small>الطلاب كمان يقدروا يضيفوا صور لمجموعتهم وانت تمسح أي حاجة</small></div></div>
-  ${uploadCard({icon:'📤',title:'رفع للمكتبة',sub:'PDF وصور - اختار المجموعة الي هتشوفها',what:'ملفات PDF أو صور',hint:'من الملفات أو معرض الموبايل • أكتر من ملف مرة واحدة',accept:'application/pdf,image/*',fn:'addLib()',btn:'📤 رفع للمكتبة',extra:`<label>المجموعة</label><select id="lgp">${opts(GPA,'all')}</select>`})}
+function libraryAdminView(){return `<div class="lhead"><h3>📚 المكتبة</h3><small>الطلاب كمان يقدروا يضيفوا صور لمجموعتهم</small></div>
+  ${uploadBar({icon:'📤',title:'ارفع للمكتبة',sub:'صور و PDF - اختار المجموعة',accept:'application/pdf,image/*',fn:'addLib()',btn:'📤 رفع',extra:`<select id="lgp">${opts(GPA,'all')}</select>`})}
   ${libSearch(true)}<div id="liblist">${libList(true)}</div>`}
+
+/* رفع: كل الصور المختارة بتتحط مع بعض في ألبوم واحد (صورة كاملة + صورة صغيرة سريعة) */
+async function doLibUpload(fs,title,grp,student){
+  const btn=$('laddbtn'),msg=$('lmsg');btn.disabled=true;
+  const imgs=fs.filter(f=>f.type.startsWith('image/')),others=fs.filter(f=>!f.type.startsWith('image/'));
+  const album=imgs.length?crypto.randomUUID():null,rows=[],paths=[],total=fs.length;let n=0,ok=false;
+  const up=async(p,b,t)=>{const {error}=await sb.storage.from('content').upload(p,b,{contentType:t});if(error)throw error;paths.push(p)};
+  try{
+    for(const f of imgs){
+      msg.textContent=`جاري رفع ${n+1} من ${total}...`;lprog(n,total);
+      const [full,th]=await Promise.all([resizeBlob(f,1800,.9),resizeBlob(f,480,.8)]);
+      const id=uid8(),base=student?`libu/${me.id}/${id}`:`lib/${crypto.randomUUID()}/${id}`;
+      await up(base+'.jpg',full,'image/jpeg');await up(base+'_t.jpg',th,'image/jpeg');
+      rows.push({title:title||(imgs.length>1?'مجموعة صور':f.name.replace(/\.[^.]+$/,'')),file_path:base+'.jpg',thumb:base+'_t.jpg',mime:'image/jpeg',fname:f.name,size:full.size,grp,album,pos:rows.length,...(student?{uploader:me.id,by_name:prof.name}:{})});
+      n++;
+    }
+    for(const f of others){
+      msg.textContent=`جاري رفع ${n+1} من ${total}...`;lprog(n,total);
+      const pf=await prepFile(f),p=`lib/${crypto.randomUUID()}/${uid8()}.${pf.ext}`;
+      await up(p,pf.blob,pf.type);
+      rows.push({title:(fs.length===1&&title)?title:f.name.replace(/\.[^.]+$/,''),file_path:p,mime:pf.type,fname:f.name,size:pf.size,grp,pos:0});n++;
+    }
+    const {error}=await sb.from('library').insert(rows);if(error)throw error;ok=true;
+  }catch(e){
+    if(paths.length)sb.storage.from('content').remove(paths);
+    alert('فشل الرفع: '+errMsg(e)+'\n(تأكد إن migrate-album.sql اتشغّل في Supabase)');
+  }
+  lprog(1,1);await loadLibrary();render();
+  return ok?rows.length:0;
+}
+async function addLibStudent(){
+  const fs=[...($('lf').files||[])].filter(f=>f.type.startsWith('image/'));
+  if(!fs.length)return alert('اختار صورة');
+  const ok=await doLibUpload(fs,$('lt').value.trim(),prof.group,true);
+  if(ok)alert('تم رفع الصور ✅ وهتظهر لطلاب مجموعتك');
+}
 async function addLib(){
-  const fs=[...($('lf').files||[])],t=$('lt').value.trim();
-  if(!fs.length)return alert('اختار ملف PDF أو صورة');
+  const fs=[...($('lf').files||[])];if(!fs.length)return alert('اختار ملف PDF أو صورة');
   for(const f of fs){
     if(!(f.type==='application/pdf'||f.type.startsWith('image/')))return alert('المسموح PDF أو صور بس: '+f.name);
     if(f.size>MAX_FILE)return alert('الملف أكبر من 50MB: '+f.name);
   }
-  const btn=$('laddbtn'),msg=$('lmsg'),lgrp=$('lgp').value;btn.disabled=true;let ok=0,lastTitle='';
-  for(let i=0;i<fs.length;i++){
-    const f=fs[i];let path=null;
-    try{
-      msg.textContent=`جاري رفع ${i+1} من ${fs.length}...`;lprog(i,fs.length);
-      const ext=(f.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';
-      path=`lib/${crypto.randomUUID()}/${crypto.randomUUID().slice(0,8)}.${ext}`;
-      const {error}=await sb.storage.from('content').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw error;
-      const title=(fs.length===1&&t)?t:f.name.replace(/\.[^.]+$/,'');
-      const {error:e2}=await sb.from('library').insert({title,file_path:path,mime:f.type,fname:f.name,size:f.size,grp:$('lgp').value});if(e2)throw e2;
-      ok++;lastTitle=title;
-    }catch(e){if(path)sb.storage.from('content').remove([path]);alert(`فشل رفع "${f.name}": `+errMsg(e))}
-  }
-  const wantN=true;lprog(1,1);
-  await loadLibrary();render();
-  if(ok&&wantN){
-    try{const r=await callAdmin({action:'notify_library',title:lastTitle,count:ok,grp:lgrp});
+  const grp=$('lgp').value,t=$('lt').value.trim(),ok=await doLibUpload(fs,t,grp,false);
+  if(ok){
+    try{const r=await callAdmin({action:'notify_library',title:t||'ملفات جديدة',count:ok,grp});
       alert(r.devices?`تم الرفع ✅\nوصل الإشعار لـ ${r.sent} جهاز`:`تم الرفع ✅\nمفيش طالب مفعّل الإشعارات لسه.`)}
     catch(e){alert('تم الرفع ✅ لكن الإشعار ما اتبعتش: '+errMsg(e))}
   }
 }
-function editLib(id){const v=library.find(x=>x.id===id);
-  showModal(`<h3 style="margin-bottom:12px">تعديل</h3><label>العنوان</label><input id="elt" value="${esc(v.title)}"><label>المجموعة</label><select id="elg">${opts(GPA,v.grp)}</select><div class="row"><button class="btn" onclick="saveLib('${id}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
-async function saveLib(id){const t=$('elt').value.trim();if(!t)return alert('اكتب العنوان');
-  const {error}=await sb.from('library').update({title:t,grp:$('elg').value}).eq('id',id);if(error)return alert(errMsg(error));
+
+/* قائمة التلات نقط */
+function kebab(ev,key){ev.stopPropagation();const m=$('km_'+key),was=m.hidden;document.querySelectorAll('.kmenu').forEach(x=>x.hidden=true);m.hidden=!was}
+document.addEventListener('click',()=>document.querySelectorAll('.kmenu').forEach(x=>x.hidden=true));
+function editAlbum(key){const g=libGroups().find(x=>x.key===key);if(!g)return;
+  showModal(`<h3 style="margin-bottom:12px">تعديل</h3><label>العنوان</label><input id="elt" value="${esc(g.title)}"><label>المجموعة</label><select id="elg">${opts(GPA,g.grp)}</select><div class="row"><button class="btn" onclick="saveAlbum('${key}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`)}
+async function saveAlbum(key){const g=libGroups().find(x=>x.key===key),t=$('elt').value.trim();if(!g||!t)return alert('اكتب العنوان');
+  const {error}=await sb.from('library').update({title:t,grp:$('elg').value}).in('id',g.items.map(v=>v.id));if(error)return alert(errMsg(error));
   closeModal();await loadLibrary();render()}
-async function delLib(id){const v=library.find(x=>x.id===id);if(!confirm('حذف "'+v.title+'" من المكتبة؟'))return;
-  const {error}=await sb.from('library').delete().eq('id',id);if(error)return alert(errMsg(error));
-  sb.storage.from('content').remove([v.fileKey]);await loadLibrary();render()}
+async function delAlbum(key){
+  const g=libGroups().find(x=>x.key===key);if(!g)return;
+  if(!confirm(g.img?'مسح الصور دي من المجموعة كلها؟':'مسح الملف ده؟'))return;
+  const {error}=await sb.from('library').delete().in('id',g.items.map(v=>v.id));if(error)return alert(errMsg(error));
+  sb.storage.from('content').remove(g.items.flatMap(v=>[v.fileKey,v.thumb].filter(Boolean)));
+  await loadLibrary();render();
+}
+
+/* عارض الصور */
+let LB=null;
+function openLB(key,i){
+  const g=libGroups().find(x=>x.key===key);if(!g)return;LB={g,i};
+  let el=$('lb');if(!el){el=document.createElement('div');el.id='lb';document.body.appendChild(el)}
+  el.innerHTML=`<div class="lb-top"><button onclick="closeLB()" aria-label="إغلاق">✕</button><span id="lbc"></span><b id="lbt"></b></div><div class="lb-stage" id="lbs"><img id="lbi" alt=""><div class="lb-spin" id="lbsp">⏳</div></div><button class="lb-n lb-r" onclick="lbGo(-1)" aria-label="السابق">›</button><button class="lb-n lb-l" onclick="lbGo(1)" aria-label="التالي">‹</button>`;
+  el.style.display='flex';document.body.style.overflow='hidden';
+  let x0=null;const st=$('lbs');
+  st.addEventListener('pointerdown',e=>{x0=e.clientX});
+  st.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>50)lbGo(d<0?1:-1)});
+  signMany(g.items.map(v=>v.fileKey)).then(lbShow).catch(lbShow);lbShow();
+}
+function lbGo(d){if(!LB)return;const n=LB.g.items.length;LB.i=(LB.i+d+n)%n;lbShow()}
+function lbShow(){
+  if(!LB||!$('lbi'))return;const v=LB.g.items[LB.i],n=LB.g.items.length;
+  $('lbc').textContent=n>1?`${LB.i+1} / ${n}`:'';$('lbt').textContent=LB.g.title;
+  const c=sigCache[v.fileKey],im=$('lbi'),sp=$('lbsp');
+  document.querySelectorAll('.lb-n').forEach(b=>b.style.display=n>1?'flex':'none');
+  if(c&&c.url){if(im.dataset.u!==c.url){im.dataset.u=c.url;sp.style.display='block';im.onload=()=>sp.style.display='none';im.src=c.url}}
+}
+function closeLB(){const el=$('lb');if(el){el.style.display='none';el.innerHTML=''}document.body.style.overflow='';LB=null}
+addEventListener('keydown',e=>{if(!LB)return;if(e.key==='Escape')closeLB();else if(e.key==='ArrowLeft')lbGo(1);else if(e.key==='ArrowRight')lbGo(-1)});
 
 /* ---------- Image cropper (تحريك / تكبير / تصغير / تدوير) ---------- */
 function openCropper(file,kind){return new Promise((resolve,reject)=>{
@@ -568,378 +648,4 @@ function openCropper(file,kind){return new Promise((resolve,reject)=>{
     <div class="crop-ctl" style="margin-top:6px"><button class="btn ghost sm" id="crt">⟳ تدوير</button><button class="btn ghost sm" id="crs">↺ إعادة ضبط</button></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="csv">✅ حفظ</button><button class="btn ghost" id="ccn">إلغاء</button></div></div></div>`;
     const vp=$('cvp'),cv=$('ccv'),rg=$('czr');
-    const sync=()=>{clamp();paint(cv,VW*2,VH*2);const lo=Math.log(zmin()),hi=Math.log(ZMAX);rg.value=hi>lo?Math.round((Math.log(z)-lo)/(hi-lo)*1000):0};
-    const setZ=nz=>{z=nz;sync()};
-    rg.oninput=()=>{const lo=Math.log(zmin()),hi=Math.log(ZMAX);z=Math.exp(lo+(hi-lo)*rg.value/1000);clamp();paint(cv,VW*2,VH*2)};
-    $('czi').onclick=()=>setZ(z*1.2);$('czo').onclick=()=>setZ(z/1.2);
-    $('crt').onclick=()=>{rot=(rot+1)%4;z=1;ox=oy=0;sync()};
-    $('crs').onclick=()=>{rot=0;z=1;ox=oy=0;sync()};
-    vp.addEventListener('wheel',e=>{e.preventDefault();setZ(z*(e.deltaY<0?1.1:1/1.1))},{passive:false});
-    const pts=new Map();let pd=0;
-    vp.addEventListener('pointerdown',e=>{vp.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}vp.style.cursor='grabbing'});
-    vp.addEventListener('pointermove',e=>{
-      if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId);
-      if(pts.size===1){ox+=e.clientX-o[0];oy+=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);sync()}
-      else{pts.set(e.pointerId,[e.clientX,e.clientY]);const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd>0)z*=d/pd;pd=d;sync()}});
-    const up=e=>{pts.delete(e.pointerId);pd=0;vp.style.cursor='grab'};
-    vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
-    sync();
-    $('ccn').onclick=()=>{root.innerHTML='';resolve(null)};
-    $('csv').onclick=()=>{const out=document.createElement('canvas');out.width=OW;out.height=OH;paint(out,OW,OH);
-      out.toBlob(b=>{root.innerHTML='';b?resolve(b):reject(new Error('تعذر معالجة الصورة'))},'image/jpeg',.88)};
-  };
-  img.src=url})}
-async function upImg(inp,kind){
-  const f=inp.files[0];if(!f)return;
-  const msg=t=>{const m=$('upmsg');if(m)m.textContent=t};
-  try{
-    if(kind==='avatar'){
-      if(!f.type.startsWith('image/')){inp.value='';return alert('اختار صورة')}
-      const blob=await openCropper(f,'avatar');inp.value='';if(!blob)return;
-      msg('جاري الرفع...');
-      const url=await putPublic(`${me.id}/avatar.jpg`,blob,'image/jpeg');
-      await updateSelf({avatar_url:url});
-    }else if(f.type.startsWith('video/')){
-      msg('جاري الرفع...');
-      if(f.size>30e6){inp.value='';msg('');return alert('الفيديو كبير، اختار فيديو أقل من 30MB')}
-      const ext=(f.name.split('.').pop()||'mp4').replace(/[^a-z0-9]/gi,'').slice(0,5)||'mp4';
-      const url=await putPublic(`${me.id}/banner_video.${ext}`,f,f.type||'video/mp4');
-      await updateSelf({banner_type:'video',banner_val:url});
-    }else if(f.type==='image/gif'){
-      msg('جاري الرفع...');
-      if(f.size>5e6){inp.value='';msg('');return alert('الـ GIF كبير، اختار أقل من 5MB')}
-      const url=await putPublic(`${me.id}/banner.gif`,f,'image/gif');
-      await updateSelf({banner_type:'img',banner_val:url});
-    }else{
-      const blob=await openCropper(f,'banner');inp.value='';if(!blob)return;
-      msg('جاري الرفع...');
-      const url=await putPublic(`${me.id}/banner.jpg`,blob,'image/jpeg');
-      await updateSelf({banner_type:'img',banner_val:url});
-    }
-  }catch(e){msg('');alert('حصلت مشكلة في الرفع: '+errMsg(e))}
-}
-async function changePass(p){
-  const o=$(p+'0').value,n=$(p+'1').value,c=$(p+'2').value;
-  if(!o||!n)return alert('كمّل البيانات');
-  if(n.length<6)return alert('الباسورد الجديد لازم 6 على الأقل');
-  if(n!==c)return alert('الباسورد الجديد وتأكيده مش متطابقين');
-  try{
-    const {data:{user}}=await sb.auth.getUser();
-    const {error:e1}=await sb.auth.signInWithPassword({email:user.email,password:o});
-    if(e1)return alert('الباسورد الحالي غلط');
-    const {error}=await sb.auth.updateUser({password:n});if(error)throw error;
-    ['0','1','2'].forEach(i=>$(p+i).value='');alert('تم تغيير كلمة المرور ✅');
-  }catch(e){alert(errMsg(e))}
-}
-
-/* ---------- admin ---------- */
-let fGroup='all',fGrade='all',q='';
-const aav=()=>prof&&prof.avatarImg?`<img src="${esc(prof.avatarImg)}">`:(prof?prof.avatar:'👩‍🏫');
-async function callAdmin(body){
-  const {data,error}=await sb.functions.invoke('admin-api',{body});
-  if(error){if(error.name==='FunctionsFetchError')throw new Error('الـ Edge Function (admin-api) مش بترد.\nافتح Supabase ← Edge Functions ← admin-api وتأكد إنها Deployed، وشوف تبويب Logs.');let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}throw new Error(m)}
-  if(data&&data.error)throw new Error(data.error);return data;
-}
-function adminShell(){
-  const nav=(k,l)=>`<a class="${adminTab===k?'on':''}" onclick="goA('${k}')">${l}</a>`;
-  const body=adminTab==='dash'?dashView():adminTab==='students'?studentsView():adminTab==='videos'?videosView():adminTab==='track'?trackView():adminTab==='requests'?requestsView():adminTab==='library'?libraryAdminView():adminProfileView();
-  return `<div class="layout">${menuOpen?'<div class="sback" onclick="menuOpen=false;render()"></div>':''}<div class="side ${menuOpen?'open':''}">
-    <div style="text-align:center;margin-bottom:12px"><div class="avatar" style="position:static;margin:0 auto 8px;width:72px;height:72px;font-size:36px">${aav()}</div><b>${esc(admin.display||prof.name)}</b><div style="color:var(--mut);font-size:12px">الأدمن</div></div>
-    ${nav('dash','📊 لوحة التحكم')}${nav('students','👥 الطلاب')}${nav('requests','📨 طلبات الرجوع'+(requests.filter(r=>r.status==='pending').length?' ('+requests.filter(r=>r.status==='pending').length+')':''))}${nav('track','📈 متابعة الطلاب')}${nav('videos','🎬 الفيديوهات والملفات')}${nav('profile','⚙️ حسابي وكلمة المرور')}${nav('library','📚 المكتبة (رفع PDF / صور)')}
-    <a onclick="goA(adminTab)">🔄 تحديث البيانات</a>
-    <h4>&nbsp;</h4><a onclick="logout()" style="color:var(--danger)">🚪 تسجيل خروج</a>
-  </div><div class="main"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
-}
-
-/* --- dashboard --- */
-function dashView(){
-  const c=f=>users.filter(f).length;
-  const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
-  const recent=[...users].slice(-6).reverse();
-  const pq=requests.filter(r=>r.status==='pending').length;
-  return `<h3 style="margin-bottom:12px">📊 لوحة التحكم</h3>${pq?`<div class="card" style="border-color:var(--gold);cursor:pointer" onclick="goA('requests')">📨 عندك <b>${pq}</b> طلب رجوع من طلاب محذوفين - اضغط للمراجعة</div>`:''}
-  <div class="stats">${stat(users.length,'إجمالي الطلاب')}${stat(videos.length,'عدد الفيديوهات')}${stat(users.filter(u=>days7(u.id)>0).length,'نشطين آخر 7 أيام')}${stat(c(u=>u.blocked),'حسابات موقوفة')}</div>
-  <div class="card scroll"><h4 style="margin-bottom:8px;color:var(--mut)">عدد الطلاب في كل مرحلة ومجموعة</h4><table>
-    <tr><th></th>${Object.values(GP).map(v=>`<th>${v}</th>`).join('')}<th>الإجمالي</th></tr>
-    ${Object.entries(GRO).map(([g,gl])=>`<tr><td><b>${gl}</b></td>${Object.keys(GP).map(p=>`<td>${c(u=>u.grade===g&&u.group===p)}</td>`).join('')}<td><b>${c(u=>u.grade===g)}</b></td></tr>`).join('')}
-    <tr><td><b>الإجمالي</b></td>${Object.keys(GP).map(p=>`<td><b>${c(u=>u.group===p)}</b></td>`).join('')}<td><b>${users.length}</b></td></tr>
-  </table></div>
-  <div class="card"><h4 style="margin-bottom:8px;color:var(--mut)">آخر المسجلين</h4>
-  ${recent.length?recent.map(u=>`<div class="rowi">${miniAv(u)}<div style="flex:1"><b>${esc(u.name)}</b><div style="font-size:12px;color:var(--mut)">${GR[u.grade]} • ${GP[u.group]}</div></div><span style="font-size:11px;color:var(--mut)">${u.created}</span></div>`).join(''):'<div class="empty">لسه مفيش طلاب</div>'}</div>
-  <div class="row"><button class="btn sm" onclick="goA('students')">إدارة الطلاب</button><button class="btn ghost sm" onclick="goA('videos')">إدارة الفيديوهات</button></div>`;
-}
-
-/* --- requests --- */
-function requestsView(){
-  const L=[...requests].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1));
-  const st={pending:'<span class="tag">⏳ مستني</span>',approved:'<span class="tag">✅ موافق</span>',rejected:'<span class="tag" style="color:var(--danger)">❌ مرفوض</span>'};
-  return `<h3 style="margin-bottom:6px">📨 طلبات الرجوع</h3><div style="color:var(--mut);font-size:13px;margin-bottom:14px">طلبات من طلاب انت مسحتهم. لما توافق، الطالب يقدر يسجّل حساب جديد بنفس الاسم.</div>
-  ${L.length?L.map(r=>`<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(r.name)}</b>${st[r.status]||''}<small style="color:var(--mut);margin-inline-start:auto">${new Date(r.created_at).toLocaleString('ar-EG')}</small></div>
-  ${r.phone?`<div style="margin-top:6px">${phoneLinks(r.phone)}</div>`:''}${r.message?`<div style="margin-top:6px;color:var(--mut)">${esc(r.message)}</div>`:''}
-  ${r.status==='pending'?`<div class="row" style="margin-top:10px"><button class="btn sm" onclick="reqAct('${r.id}',1)">✅ موافقة</button><button class="btn red sm" onclick="reqAct('${r.id}',0)">❌ رفض</button></div>`:`<div class="row" style="margin-top:10px"><button class="btn ghost sm" onclick="reqDel('${r.id}')">🗑 مسح</button></div>`}</div>`).join(''):'<div class="empty">مفيش طلبات 📭</div>'}`;
-}
-async function reqAct(id,ok){
-  const {error}=ok?await sb.rpc('approve_request',{p_id:id}):await sb.from('access_requests').update({status:'rejected'}).eq('id',id);
-  if(error)return alert(errMsg(error));
-  await loadAdminData();render();
-}
-async function reqDel(id){const {error}=await sb.from('access_requests').delete().eq('id',id);if(error)return alert(errMsg(error));await loadAdminData();render()}
-/* --- students --- */
-function studentsView(){
-  return `<h3 style="margin-bottom:12px">👥 التحكم في الطلاب</h3>
-  <div class="card"><div class="row"><input id="sq" placeholder="🔍 ابحث بالاسم أو الرقم" value="${esc(q)}" oninput="q=this.value;stTable()">
-  <select onchange="fGroup=this.value;stTable()">${opts(GP,fGroup,'كل المجموعات')}</select></div>
-  <div class="row"><button class="btn sm" onclick="studentForm()">➕ إضافة طالب</button><button class="btn ghost sm" onclick="exportCSV()">⬇️ تصدير Excel/CSV</button></div></div>
-  <div class="card scroll" id="stbl">${stTableHTML()}</div>`;
-}
-function filtered(){const qq=q.trim().toLowerCase();return users.filter(u=>(fGroup==='all'||u.group===fGroup)&&(fGrade==='all'||u.grade===fGrade)&&(!qq||u.name.toLowerCase().includes(qq)||(u.phone||'').includes(qq)||(u.parentPhone||'').includes(qq)))}
-function phoneLinks(n){
-  if(!n)return '<small style="color:var(--mut)">—</small>';
-  return `<span dir="ltr">${esc(n)}</span> <a class="pl" href="tel:${esc(n)}" title="اتصال">📞</a><a class="pl" href="https://wa.me/2${esc(n.slice(1))}" target="_blank" rel="noopener" title="واتساب">💬</a>`;
-}
-function stTable(){$('stbl').innerHTML=stTableHTML()}
-function stTableHTML(){
-  const list=filtered();
-  return `<div style="margin-bottom:8px;color:var(--mut)">العدد: ${list.length}</div><table>
-  <tr><th>الطالب</th><th>رقمه</th><th>ولي الأمر</th><th>المرحلة</th><th>المجموعة</th><th>الحالة</th><th>تحكم</th></tr>
-  ${list.map(u=>`<tr><td><div class="rowi">${miniAv(u)}<span>${esc(u.name)}</span></div></td><td style="white-space:nowrap">${phoneLinks(u.phone)}</td><td style="white-space:nowrap">${phoneLinks(u.parentPhone)}</td><td>${GR[u.grade]}</td><td>${GP[u.group]}</td>
-  <td>${u.blocked?'<span class="tag" style="color:var(--danger)">موقوف</span>':'<span class="tag">نشط</span>'}</td>
-  <td style="white-space:nowrap"><button class="btn ghost sm" onclick="studentForm('${u.id}')">✏️</button> <button class="btn ghost sm" onclick="resetPass('${u.id}')">🔑</button> <button class="btn ghost sm" onclick="toggleBlock('${u.id}')">${u.blocked?'✅':'⛔'}</button> <button class="btn red sm" onclick="delUser('${u.id}')">🗑</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">لا يوجد طلاب</td></tr>'}
-  </table><div style="font-size:12px;color:var(--mut);margin-top:8px">✏️ تعديل • 🔑 تغيير الباسورد • ⛔/✅ إيقاف/تفعيل • 🗑 حذف • 📞 اتصال • 💬 واتساب</div>`;
-}
-function studentForm(id){
-  const u=id?users.find(x=>x.id===id):null;
-  showModal(`<h3 style="margin-bottom:12px">${u?'تعديل بيانات الطالب':'إضافة طالب جديد'}</h3>
-  <label>الاسم</label><input id="mn" value="${u?esc(u.name):''}">
-  ${u?'':'<label>الباسورد (6 على الأقل)</label><input id="mp" type="text">'}
-  <label>رقم الطالب</label><input id="mph" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" value="${u?esc(u.phone):''}">
-  <label>رقم ولي الأمر</label><input id="mpp" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" value="${u?esc(u.parentPhone):''}">
-  <label>المرحلة</label><select id="mg">${opts(GRO,'3')}</select>
-  <label>المجموعة</label><select id="mgp">${opts(GP,u?u.group:'sat')}</select>
-  <div class="row"><button class="btn" id="msave" onclick="saveStudent('${id||''}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
-}
-async function saveStudent(id){
-  const n=$('mn').value.trim(),g=$('mg').value,gp=$('mgp').value,ph=normPhone($('mph').value),pp=normPhone($('mpp').value);
-  if(!n)return alert('اكتب الاسم');
-  if(!okPhone(ph))return alert('رقم الطالب غير صحيح (لازم 11 رقم يبدأ بـ 01)');
-  if(!okPhone(pp))return alert('رقم ولي الأمر غير صحيح (لازم 11 رقم يبدأ بـ 01)');
-  const btn=$('msave');btn.disabled=true;
-  try{
-    if(id){
-      const {error}=await sb.from('profiles').update({name:n,grade:g,grp:gp,phone:ph,parent_phone:pp}).eq('id',id);if(error)throw error;
-    }else{
-      const p=$('mp').value;if(p.length<6){btn.disabled=false;return alert('الباسورد لازم 6 على الأقل')}
-      const {data:ex}=await sb.rpc('login_email',{p_name:n});if(ex){btn.disabled=false;return alert('الاسم ده مستخدم قبل كده')}
-      await callAdmin({action:'create',email:await emailFor(n),password:p,name:n,grade:g,grp:gp,phone:ph,parent_phone:pp});
-    }
-    closeModal();await loadAdminData();render();
-  }catch(e){btn.disabled=false;alert(errMsg(e))}
-}
-function resetPass(id){
-  const u=users.find(x=>x.id===id);
-  showModal(`<h3 style="margin-bottom:12px">تغيير باسورد: ${esc(u.name)}</h3><label>الباسورد الجديد (6 على الأقل)</label><input id="np" type="text">
-  <div class="row"><button class="btn" id="psave" onclick="savePass('${id}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
-}
-async function savePass(id){
-  const p=$('np').value;if(p.length<6)return alert('الباسورد لازم 6 على الأقل');
-  const btn=$('psave');btn.disabled=true;
-  try{await callAdmin({action:'reset',id,password:p});closeModal();alert('تم تغيير الباسورد ✅')}
-  catch(e){btn.disabled=false;alert(errMsg(e))}
-}
-async function toggleBlock(id){
-  const u=users.find(u=>u.id===id);
-  const {error}=await sb.from('profiles').update({blocked:!u.blocked}).eq('id',id);if(error)return alert(errMsg(error));
-  u.blocked=!u.blocked;stTable();
-}
-async function delUser(id){
-  if(!confirm('حذف الطالب؟\nمش هيقدر يدخل المنصة تاني إلا لو بعت طلب ووافقت عليه.'))return;
-  try{await callAdmin({action:'delete',id});await loadAdminData();render()}catch(e){alert(errMsg(e))}
-}
-function exportCSV(){
-  const T=s=>'‎'+s; // يمنع Excel من إسقاط الصفر في أول الرقم
-  const rows=[['الاسم','رقم الطالب','رقم ولي الأمر','المرحلة','المجموعة','الحالة','تاريخ التسجيل']].concat(filtered().map(u=>[u.name,u.phone?'="'+u.phone+'"':'',u.parentPhone?'="'+u.parentPhone+'"':'',GR[u.grade],GP[u.group],u.blocked?'موقوف':'نشط',u.created]));
-  const csv='﻿'+rows.map(r=>r.map((c,i)=>(i===1||i===2)&&String(c).startsWith('=')?String(c):'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='students.csv';a.click();
-}
-
-/* --- content (videos / files / links) --- */
-function videosView(){
-  return `<h3 style="margin-bottom:12px">🎬 إدارة الفيديوهات والملفات</h3><div class="card">
-  <label>العنوان</label><input id="vt" placeholder="مثال: الدرس الأول - الخلية">
-  <label>🔗 رابط يوتيوب (أو رابط فيديو مباشر)</label><input id="vu" dir="ltr" placeholder="https://youtube.com/watch?v=...">
-  <label>📱 أو اختار ملف من معرض الموبايل (فيديو / صورة / PDF / ملف تاني)</label>
-  <input id="vf" type="file" accept="video/*,image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
-  <div style="font-size:12px;color:var(--mut);margin:-6px 0 10px">لو اخترت ملف، هيتم استخدامه بدل الرابط. الحد الأقصى 50MB للملف (للفيديوهات الأكبر استخدم رابط يوتيوب Unlisted).</div>
-  <label>القسم</label><select id="vc">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-  <label>المرحلة</label><select id="vg">${opts(GRO,'3')}</select>
-  <label>المجموعة</label><select id="vgp">${opts(GPA,'all')}</select>
-  <div id="upmsg2" style="color:var(--ac);font-size:13px;margin-bottom:8px"></div>
-  <button class="btn" id="addbtn" onclick="addVideo()">➕ إضافة</button></div>
-  ${videos.length?`<div class="grid">${videos.map(v=>{
-    const grp=users.filter(u=>forMe(v,u)),d=grp.filter(u=>stOf(u.id,v.id)==='done').length;
-    return `<div class="vid"><div class="v">${media(v,false)}</div><div class="t">${esc(v.title)}<div><span class="tag">${CATS[v.cat]}</span><span class="tag">${GRA[v.grade]}</span><span class="tag">${GPA[v.group]}</span><span class="tag">${v.kind==='file'?'📁 ملف':'🔗 رابط'}</span></div>
-    <div style="font-size:12px;color:var(--mut);margin-top:6px">👁 شاهده ${d} من ${grp.length} طالب</div>
-    <div class="row" style="margin:8px 0 0"><button class="btn ghost sm" onclick="editVideo('${v.id}')">✏️ تعديل</button><button class="btn red sm" onclick="delVideo('${v.id}')">🗑 حذف</button></div></div></div>`}).join('')}</div>`:'<div class="empty">لسه مفيش محتوى</div>'}`;
-}
-async function addVideo(){
-  let t=$('vt').value.trim();const u=$('vu').value.trim(),f=$('vf').files[0];
-  if(!f&&!u)return alert('اكتب رابط أو اختار ملف');
-  if(!f&&!/^https?:\/\//i.test(u))return alert('الرابط لازم يبدأ بـ http أو https');
-  if(f&&f.size>MAX_FILE)return alert('الملف أكبر من 50MB، استخدم رابط يوتيوب Unlisted بدلاً منه');
-  if(!t)t=f?f.name:'بدون عنوان';
-  const row={title:t,grade:$('vg').value,grp:$('vgp').value,cat:$('vc').value};
-  const btn=$('addbtn');btn.disabled=true;let path=null;
-  try{
-    if(f){
-      $('upmsg2').textContent='جاري رفع الملف...';
-      const ext=(f.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';
-      path=`${crypto.randomUUID()}/${crypto.randomUUID().slice(0,8)}.${ext}`;
-      const {error}=await sb.storage.from('content').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error)throw error;
-      Object.assign(row,{kind:'file',file_path:path,mime:f.type||'application/octet-stream',fname:f.name,size:f.size});
-    }else Object.assign(row,{kind:'link',url:u});
-    const wantNotify=true;
-    const {data:ins,error}=await sb.from('content').insert(row).select('id').single();if(error)throw error;
-    await Promise.all([loadContent(),loadAdminData()]);render();
-    if(wantNotify&&ins){
-      try{const r=await callAdmin({action:'notify',id:ins.id});
-        alert(r.devices?`تم الرفع ✅\nوصل الإشعار لـ ${r.sent} جهاز${r.failed?' (فشل '+r.failed+')':''}\n(${r.students} طالب في المجموعة، ${r.devices} جهاز مفعّل الإشعارات)`:`تم الرفع ✅\nمفيش طالب مفعّل الإشعارات لسه من ${r.students} طالب في المجموعة.`)}
-      catch(e){alert('تم الرفع ✅ لكن الإشعار ما اتبعتش: '+errMsg(e))}
-    }
-  }catch(e){
-    if(path)sb.storage.from('content').remove([path]);
-    btn.disabled=false;$('upmsg2').textContent='';alert('حصلت مشكلة: '+errMsg(e));
-  }
-}
-function editVideo(id){
-  const v=videos.find(x=>x.id===id);
-  showModal(`<h3 style="margin-bottom:12px">تعديل</h3><label>العنوان</label><input id="et" value="${esc(v.title)}">
-  ${v.kind==='file'?`<div style="color:var(--mut);font-size:13px;margin-bottom:12px">📁 ${esc(v.fname||'ملف')} (لتغيير الملف احذفه وأضفه من جديد)</div>`:`<label>الرابط</label><input id="eu" dir="ltr" value="${esc(v.url||'')}">`}
-  <label>القسم</label><select id="ec">${Object.entries(CATS).map(([k,l])=>`<option value="${k}"${v.cat===k?' selected':''}>${l}</option>`).join('')}</select>
-  <label>المرحلة</label><select id="eg">${opts(GRO,'3')}</select><label>المجموعة</label><select id="egp">${opts(GPA,v.group)}</select>
-  <div class="row"><button class="btn" onclick="saveVideo('${id}')">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>`);
-}
-async function saveVideo(id){
-  const v=videos.find(x=>x.id===id),t=$('et').value.trim();if(!t)return alert('اكتب العنوان');
-  const patch={title:t,grade:$('eg').value,grp:$('egp').value,cat:$('ec').value};
-  if(v.kind!=='file'){const u=$('eu').value.trim();if(!/^https?:\/\//i.test(u))return alert('الرابط لازم يبدأ بـ http أو https');patch.url=u}
-  const {error}=await sb.from('content').update(patch).eq('id',id);if(error)return alert(errMsg(error));
-  closeModal();await loadContent();render();
-}
-async function delVideo(id){
-  if(!confirm('حذف نهائياً؟'))return;
-  const v=videos.find(x=>x.id===id);
-  const {error}=await sb.from('content').delete().eq('id',id);if(error)return alert(errMsg(error));
-  if(v&&v.fileKey)sb.storage.from('content').remove([v.fileKey]);
-  await Promise.all([loadContent(),loadAdminData()]);render();
-}
-
-/* --- student tracking --- */
-let trG='all',trR='all',trQ='',tf='all';
-const itemsOf=u=>videos.filter(v=>forMe(v,u));
-function ago(ts){if(!ts)return 'لم يدخل';const sec=(Date.now()-ts)/1000;if(sec<300)return '🟢 الآن';if(sec<3600)return 'من '+Math.floor(sec/60)+' دقيقة';if(sec<86400)return 'من '+Math.floor(sec/3600)+' ساعة';return 'من '+Math.floor(sec/86400)+' يوم'}
-function fmtDur(sec){sec=Math.round(sec);if(sec<60)return sec+' ث';const m=Math.floor(sec/60);if(m<60)return m+' د';return Math.floor(m/60)+' س '+(m%60)+' د'}
-function days7(id){const a=actOf(id);let n=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);if(a.days[dayKey(d)]!==undefined)n++}return n}
-function trackStats(u){const a=actOf(u.id),it=itemsOf(u);return {a,it,done:it.filter(v=>stOf(u.id,v.id)==='done').length,part:it.filter(v=>stOf(u.id,v.id)==='part').length,d7:days7(u.id)}}
-function trFiltered(){return users.filter(u=>{
-  if(trG!=='all'&&u.group!==trG)return false;if(trR!=='all'&&u.grade!==trR)return false;
-  if(trQ&&!u.name.toLowerCase().includes(trQ.trim().toLowerCase()))return false;
-  const st=trackStats(u);
-  if(tf==='inactive')return !st.a.lastSeen||Date.now()-st.a.lastSeen>3*86400000;
-  if(tf==='nowatch')return st.it.length>0&&st.done+st.part===0;
-  if(tf==='finished')return st.it.length>0&&st.done===st.it.length;
-  return true})}
-function trackView(){
-  const all=users.map(trackStats),today=users.filter(u=>actOf(u.id).days[dayKey()]!==undefined).length;
-  const inactive=all.filter(x=>!x.a.lastSeen||Date.now()-x.a.lastSeen>3*86400000).length;
-  const withIt=all.filter(x=>x.it.length>0),avg=withIt.length?Math.round(withIt.reduce((t,x)=>t+x.done/x.it.length,0)/withIt.length*100):0;
-  const stat=(n,l)=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`;
-  return `<h3 style="margin-bottom:12px">📈 متابعة حالات الطلاب</h3>
-  <div class="stats">${stat(today,'دخلوا النهارده')}${stat(inactive,'غايبين +3 أيام')}${stat(avg+'%','متوسط إنجاز الفيديوهات')}</div>
-  <div class="card"><div class="row"><input placeholder="🔍 ابحث بالاسم" value="${esc(trQ)}" oninput="trQ=this.value;trTable()">
-  <select onchange="trG=this.value;trTable()">${opts(GP,trG,'كل المجموعات')}</select>
-  <select onchange="tf=this.value;trTable()"><option value="all" ${tf==='all'?'selected':''}>كل الحالات</option><option value="inactive" ${tf==='inactive'?'selected':''}>غايبين +3 أيام</option><option value="nowatch" ${tf==='nowatch'?'selected':''}>ما شافوش أي فيديو</option><option value="finished" ${tf==='finished'?'selected':''}>خلّصوا كل الفيديوهات</option></select></div></div>
-  <div class="card scroll" id="trtbl">${trTableHTML()}</div>`;
-}
-function trTable(){$('trtbl').innerHTML=trTableHTML()}
-function trTableHTML(){
-  const list=trFiltered();
-  return `<div style="margin-bottom:8px;color:var(--mut)">العدد: ${list.length}</div><table>
-  <tr><th>الطالب</th><th>المرحلة / المجموعة</th><th>الفيديوهات</th><th>آخر ظهور</th><th>مرات الفتح</th><th>أيام نشطة (7)</th><th>وقت المذاكرة</th><th></th></tr>
-  ${list.map(u=>{const st=trackStats(u),pc=st.it.length?Math.round(st.done/st.it.length*100):0;
-    return `<tr><td><div class="rowi">${miniAv(u)}<span>${esc(u.name)}</span></div></td><td>${GR[u.grade]}<br><small style="color:var(--mut)">${GP[u.group]}</small></td>
-    <td style="min-width:120px">${st.it.length?`${st.done}/${st.it.length} (${pc}%)<div class="bar"><i style="width:${pc}%"></i></div>`:'<small style="color:var(--mut)">مفيش محتوى</small>'}</td>
-    <td>${ago(st.a.lastSeen)}</td><td>${st.a.opens}</td><td>${st.d7}/7</td><td>${fmtDur(st.a.activeSec)}</td>
-    <td style="white-space:nowrap"><button class="btn ghost sm" onclick="trackDetail('${u.id}')">تفاصيل</button>${u.parentPhone?` <a class="pl" href="tel:${esc(u.parentPhone)}" title="اتصال بولي الأمر">📞</a><a class="pl" href="https://wa.me/2${esc(u.parentPhone.slice(1))}" target="_blank" rel="noopener" title="واتساب ولي الأمر">💬</a>`:''}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">لا يوجد طلاب</td></tr>'}</table>`;
-}
-function trackDetail(id){
-  const u=users.find(x=>x.id===id),{a,it,done,d7}=trackStats(u);
-  const rows=it.map(v=>{const p=prog[u.id]&&prog[u.id][v.id],st=stOf(u.id,v.id);
-    return `<div class="rowi" style="border-bottom:1px solid #1d4036"><div style="flex:1"><b>${esc(v.title)}</b><div style="font-size:12px;color:var(--mut)">${st==='none'?'لم يفتحه':'وقت المشاهدة: '+fmtDur(p.sec)+(p.manual?' (تأكيد يدوي)':'')+' • آخر مرة '+ago(p.last)}</div></div><span class="tag st-${st}">${st==='done'?'✅ شاهده':st==='part'?'▶️ بدأ ولم يكمل':'❌ لم يشاهد'}</span></div>`}).join('')||'<div class="empty">مفيش محتوى لمجموعته لسه</div>';
-  let bars='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const sec=a.days[dayKey(d)];
-    bars+=`<div class="dcol"><div class="dbar" title="${sec===undefined?'لم يدخل':fmtDur(sec)}" style="height:${sec===undefined?4:Math.min(60,6+Math.round(sec/60)*2)}px;background:${sec===undefined?'#1d4036':'var(--ac)'}"></div><small>${d.getDate()}/${d.getMonth()+1}</small></div>`}
-  showModal(`<div class="rowi">${miniAv(u)}<div><b>${esc(u.name)}</b><div style="font-size:12px;color:var(--mut)">${GR[u.grade]} • ${GP[u.group]}</div></div></div>
-  <div style="font-size:13px;margin:8px 0;line-height:2">📱 الطالب: ${phoneLinks(u.phone)}<br>👨‍👩‍👦 ولي الأمر: ${phoneLinks(u.parentPhone)}</div>
-  <div class="stats" style="margin-top:10px"><div class="stat"><b>${done}/${it.length}</b><span>فيديوهات مكتملة</span></div><div class="stat"><b>${a.opens}</b><span>مرات فتح المنصة</span></div><div class="stat"><b>${fmtDur(a.activeSec)}</b><span>إجمالي وقت المذاكرة</span></div></div>
-  <div style="font-size:13px;color:var(--mut);margin-bottom:6px">آخر ظهور: ${ago(a.lastSeen)} • أيام نشطة هذا الأسبوع: ${d7}/7</div>
-  <div class="dcols">${bars}</div>
-  <h4 style="margin:12px 0 6px;color:var(--mut)">حالة كل فيديو</h4>${rows}
-  <button class="btn ghost" style="margin-top:12px" onclick="closeModal()">إغلاق</button>`);
-}
-
-/* --- admin profile --- */
-function adminProfileView(){
-  return `<h3 style="margin-bottom:12px">⚙️ حساب الأدمن</h3>
-  <div class="card"><h4 style="margin-bottom:10px">الصورة الشخصية</h4>
-  <div class="avatar" style="position:static;margin:0 0 12px;width:100px;height:100px">${aav()}</div>
-  <label>📷 اختار صورة من معرض الموبايل (أو صوّر صورة جديدة)</label><input type="file" accept="image/*" onchange="upImg(this,'avatar')">
-  <div id="upmsg" style="color:var(--ac);font-size:13px;margin-bottom:8px"></div>
-  <label>أو اختار Avatar</label><div class="avs">${AVS.concat(['👩‍🏫','👩‍🔬']).map(a=>`<span class="${!prof.avatarImg&&prof.avatar===a?'on':''}" onclick="setAvatar('${a}')">${a}</span>`).join('')}</div>
-  ${prof.avatarImg?'<button class="btn ghost sm" onclick="setAvatar(\''+prof.avatar+'\')">شيل الصورة</button>':''}</div>
-  <div class="card"><h4 style="margin-bottom:10px">الاسم</h4>
-  <label>الاسم الظاهر للطلاب</label><input id="ad" value="${esc(prof.display||'Miss Amal')}">
-  <label>اسم الدخول</label><input id="an" value="${esc(prof.name)}"><button class="btn sm" onclick="saveAdminName()">حفظ</button></div>
-  <div class="card"><h4 style="margin-bottom:10px">🔑 تغيير كلمة المرور</h4>
-  <label>الباسورد الحالي</label><input id="ap0" type="password">
-  <label>الباسورد الجديد (6 على الأقل)</label><input id="ap1" type="password">
-  <label>تأكيد الباسورد الجديد</label><input id="ap2" type="password">
-  <button class="btn" onclick="changePass('ap')">تغيير كلمة المرور</button></div>`;
-}
-async function saveAdminName(){
-  const n=$('an').value.trim();if(!n)return alert('اكتب اسم');
-  try{await updateSelf({name:n,display_name:$('ad').value.trim()||'Miss Amal'});alert('تم الحفظ ✅')}catch(e){alert(errMsg(e))}
-}
-
-/* ---------- init ---------- */
-/* ---------- 3D / 4D effects ---------- */
-function buildBg(){return;
-  const bg=$('bg3d');if(!bg||document.body.classList.contains('lite'))return;
-  let h='<div class="orb o1"></div><div class="orb o2"></div><div class="hwrap"><div class="helix">';
-  for(let i=0;i<26;i++){const y=(i-13)*30,a=i*24;
-    h+=`<div class="rung" style="transform:translateY(${y}px) rotateY(${a}deg)"><i class="sa" style="--a:${a}deg"><u></u></i><b></b><i class="sb" style="--a:${a}deg"><u></u></i></div>`}
-  bg.innerHTML=h+'</div></div>';
-  addEventListener('scroll',()=>{bg.style.setProperty('--sy',(scrollY*.06)+'px')},{passive:true});
-}
-function applyTilt(){return;
-  if(document.body.classList.contains('lite'))return;
-  document.querySelectorAll('.vid,.stat').forEach(el=>{
-    if(el._tilt)return;el._tilt=1;
-    el.addEventListener('pointermove',e=>{
-      if(e.pointerType!=='mouse')return;
-      const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      el.style.transform=`perspective(900px) rotateX(${(-y*8).toFixed(2)}deg) rotateY(${(x*10).toFixed(2)}deg) translateZ(8px)`;
-      el.style.setProperty('--gx',((x+.5)*100).toFixed(0)+'%');el.style.setProperty('--gy',((y+.5)*100).toFixed(0)+'%');
-    });
-    el.addEventListener('pointerleave',()=>{el.style.transform=''});
-  });
-}
-function initIntro3D(){introResolve('fallback')}
-
-
-try{buildBg();initIntro3D()}catch(e){console.warn(e)}
-try{registerSW()}catch(e){console.warn(e)}
-
-if(CONFIGURED){
-  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&me){me=null;prof=null;stopTimers();render()}});
-  boot();
-}else{ready=true}
-window.__appLoaded=1;
+    const sync=()=>{clamp();paint(cv,VW*2,VH*2);const lo=Math.log(zmin()),hi=Math.log(ZMAX);rg.value=hi>lo?Math.round
