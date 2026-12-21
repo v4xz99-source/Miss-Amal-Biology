@@ -216,11 +216,17 @@ async function checkPush(){
     const reg=swReg||await navigator.serviceWorker.getRegistration();
     const sub=reg&&await reg.pushManager.getSubscription();
     if(sub&&Notification.permission==='granted'){pushState='on';sb.rpc('save_push',{p_endpoint:sub.endpoint,p_p256dh:btoa(String.fromCharCode(...new Uint8Array(sub.getKey('p256dh')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),p_auth:btoa(String.fromCharCode(...new Uint8Array(sub.getKey('auth')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}).then(()=>{},()=>{})}
-    else pushState='off';
+    else{pushState='off';armAutoPush()}
   }catch(e){pushState='off'}
   refreshPwa();
 }
-async function enablePush(){
+let autoPushArmed=false;
+function armAutoPush(){   // أول لمسة للطالب بعد الدخول تطلب إذن الإشعارات تلقائياً (المتصفح بيشترط لمسة)
+  if(autoPushArmed||!me||me.admin||Notification.permission!=='default')return;autoPushArmed=true;
+  const h=()=>{removeEventListener('pointerdown',h,true);if(pushState==='off'&&Notification.permission==='default')enablePush(true)};
+  addEventListener('pointerdown',h,true);
+}
+async function enablePush(quiet){
   try{
     const perm=await Notification.requestPermission();
     if(perm!=='granted'){pushState=perm==='denied'?'denied':'off';return refreshPwa()}
@@ -231,7 +237,7 @@ async function enablePush(){
     const {error}=await sb.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
     if(error)throw error;
     pushState='on';refreshPwa();
-  }catch(e){alert('تعذر تفعيل الإشعارات: '+errMsg(e));checkPush()}
+  }catch(e){if(!quiet)alert('تعذر تفعيل الإشعارات: '+errMsg(e));checkPush()}
 }
 async function disablePush(){
   try{
@@ -288,7 +294,7 @@ async function boot(){
     if(p.blocked){await sb.auth.signOut();me=null;authMsg='الحساب ده موقوف، كلّم المدرسة';ready=true;return render()}
     prof=mapU(p);me={id:p.id,admin:p.role==='admin'};
     if(me.admin){adminTab='dash';await Promise.all([loadTeacher(),loadContent(),loadLibrary(),loadAdminData()]);adminLoaded=Date.now()}
-    else{view='home';await Promise.all([loadTeacher(),loadContent(),loadLibrary(),loadMyProgress()]);lastLoad=Date.now();sb.rpc('start_session').then(()=>{},()=>{});startTimers();checkPush()}
+    else{view='home';seenInit();await Promise.all([loadTeacher(),loadContent(),loadLibrary(),loadMyProgress()]);lastLoad=Date.now();sb.rpc('start_session').then(()=>{},()=>{});startTimers();checkPush()}
   }catch(e){authMsg=errMsg(e)}
   ready=true;render();
 }
@@ -368,10 +374,27 @@ function imgClick(el,id,t){if(t)markDone(id);showModal(`<img src="${el.src}" sty
 function fileClick(id,t){if(t)markDone(id)}
 function progSummary(u,list){const d=list.filter(v=>stOf(u.id,v.id)==='done').length,t=list.length;if(!t)return '';const pc=Math.round(d/t*100);
   return `<div class="card"><b>تقدمك: ${d} من ${t}</b> (${pc}%)<div class="bar"><i style="width:${pc}%"></i></div></div>`}
+/* ---------- الجديد اللي ما اتشافش ---------- */
+const SECS=['lesson','exam','library'];let cut={},seen={};
+const skey=s=>'ma_seen_'+(me&&me.id)+'_'+s;
+function seenInit(){const now=Date.now();SECS.forEach(s=>{let t=0;try{t=+localStorage.getItem(skey(s))||0;if(!t)localStorage.setItem(skey(s),now)}catch(e){}t=t||now;cut[s]=seen[s]=t})}
+const secOf=v=>v.cat==='exam'?'exam':'lesson';
+function newItems(s,since){if(!me||me.admin||!prof)return [];
+  if(s==='library'){const seenA={};return library.filter(r=>r.created>since[s]&&r.uploader!==me.id&&(r.grp==='all'||r.grp===prof.group)&&(seenA[r.album||r.id]?0:(seenA[r.album||r.id]=1)))}
+  return videos.filter(v=>forMe(v,prof)&&secOf(v)===s&&v.created>since[s])}
+const newCnt=s=>newItems(s,seen).length;
+const curSec=()=>view==='exam'?'exam':view==='library'?'library':(view==='home'||view==='videos')?'lesson':null;
+function markSeen(s){if(!s||!me||me.admin)return;seen[s]=Date.now();try{localStorage.setItem(skey(s),seen[s])}catch(e){}}
+function clearBadge(){try{navigator.clearAppBadge&&navigator.clearAppBadge()}catch(e){}
+  try{navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications().then(l=>l.forEach(n=>n.close())))}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)clearBadge()});
+function newBanner(){const a=newItems('lesson',cut).length,b=newItems('exam',cut).length,c=newItems('library',cut).length;
+  if(!a&&!b&&!c)return '';const p=[];if(a)p.push(`🎬 ${a} فيديو`);if(b)p.push(`🎯 ${b} امتحان`);if(c)p.push(`📚 ${c} في المكتبة`);
+  return `<div class="card newb"><b>🆕 نزل جديد من آخر مرة دخلت فيها</b><div style="margin-top:6px;font-size:14px">${p.join(' • ')}</div></div>`}
 function vidCards(list,track){
   if(!list.length)return '<div class="empty">لسه مفيش محتوى هنا 📭</div>';
   return `<div class="grid">${list.map(v=>{const st=track&&me&&!me.admin?stOf(me.id,v.id):null;
-    return `<div class="vid"><div class="v">${media(v,track)}</div><div class="t">${esc(v.title)}<div><span class="tag">${GRA[v.grade]}</span><span class="tag">${GPA[v.group]}</span>${v.created&&Date.now()-v.created<3*864e5?'<span class="tag st-new">🆕 جديد</span>':''}${st?`<span class="tag st-${st}" id="st_${v.id}">${ST[st]}</span>`:''}</div>
+    return `<div class="vid"><div class="v">${media(v,track)}</div><div class="t">${esc(v.title)}<div><span class="tag">${GRA[v.grade]}</span><span class="tag">${GPA[v.group]}</span>${v.created&&v.created>(cut[secOf(v)]||Infinity)?'<span class="tag st-new">🆕 جديد</span>':''}${st?`<span class="tag st-${st}" id="st_${v.id}">${ST[st]}</span>`:''}</div>
     </div></div>`}).join('')}</div>`;
 }
 function trackVideo(el){
@@ -412,7 +435,7 @@ function hydrate(){
   document.querySelectorAll('video[data-track]:not([data-fk])').forEach(trackVideo);
   if(document.querySelector('iframe[data-yt][data-track]'))loadYT(initYT);
 }
-function render(){renderInner();hydrate();applyTilt()}
+function render(){renderInner();if(me&&!me.admin&&prof){markSeen(curSec());clearBadge()}hydrate();applyTilt()}
 function renderInner(){
   const app=$('app');
   if(!CONFIGURED){app.innerHTML=setupView();return}
@@ -424,7 +447,8 @@ function renderInner(){
 /* ---------- student ---------- */
 function studentShell(u){
   const mine=videos.filter(v=>forMe(v,u)),by=c=>mine.filter(v=>v.cat===c);
-  const nav=(k,l)=>`<a class="${view===k?'on':''}" onclick="go('${k}')">${l}</a>`;
+  const nsec={home:'lesson',videos:'lesson',exam:'exam',library:'library'};
+  const nav=(k,l)=>{const n=nsec[k]&&view!==k?newCnt(nsec[k]):0;return `<a class="${view===k?'on':''}" onclick="go('${k}')">${l}${n?`<b class="nb">${n}</b>`:''}</a>`};
   const sec={home:['lesson','فيديوهات'],videos:['lesson','فيديوهات'],exam:['exam','فيديوهات الإمتحانات']};
   let body='';
   if(sec[view]){
@@ -441,7 +465,7 @@ function studentShell(u){
     <h4>مرحلتي</h4><a class="on">${GR[u.grade]}</a>
     <h4>مجموعتي</h4><a class="on">${GP[u.group]}</a>
     <h4>&nbsp;</h4><a onclick="logout()" style="color:var(--danger)">🚪 تسجيل خروج</a>
-  </div><div class="main"><div class="topbar"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><button class="themeBtn" aria-label="الثيم" onclick="themeModal()">🎨</button></div>${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
+  </div><div class="main"><div class="topbar"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><button class="themeBtn" aria-label="الثيم" onclick="themeModal()">🎨</button></div>${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${view==='home'?newBanner():''}${body}</div></div>`;
 }
 function teacherCard(){
   const av=admin.avatarImg?`<img src="${esc(admin.avatarImg)}">`:admin.avatar;
