@@ -17,22 +17,24 @@ const json = (b: unknown, status = 200) =>
 async function pushTo(admin: ReturnType<typeof createClient>, ids: string[], payload: string) {
   const { data: subs } = await admin.from('push_subscriptions').select('*').in('user_id', ids)
   const list = subs ?? []
-  let sent = 0, failed = 0
+  let sent = 0, failed = 0, err = ''
   const dead: string[] = []
   for (let i = 0; i < list.length; i += 40) {
     const res = await Promise.allSettled(list.slice(i, i + 40).map((s: { endpoint: string; p256dh: string; auth: string }) =>
-      webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400 })))
+      webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400, urgency: 'high' })))
     res.forEach((r, j) => {
       if (r.status === 'fulfilled') sent++
       else {
         failed++
-        const code = (r.reason as { statusCode?: number })?.statusCode
+        const rr = r.reason as { statusCode?: number; body?: string; message?: string }
+        const code = rr?.statusCode
+        if (!err) err = `${code ?? ''} ${String(rr?.body ?? rr?.message ?? rr).slice(0, 160)}`
         if (code === 404 || code === 410) dead.push(list[i + j].endpoint)
       }
     })
   }
   if (dead.length) await admin.from('push_subscriptions').delete().in('endpoint', dead)
-  return { students: ids.length, devices: list.length, sent, failed }
+  return { students: ids.length, devices: list.length, sent, failed, err }
 }
 
 Deno.serve(async (req) => {
@@ -104,30 +106,12 @@ Deno.serve(async (req) => {
       const ids = (studs ?? []).map((s: { id: string }) => s.id)
       if (!ids.length) return json({ students: 0, devices: 0, sent: 0, failed: 0 })
 
-      const { data: subs } = await admin.from('push_subscriptions').select('*').in('user_id', ids)
-      const list = subs ?? []
       const payload = JSON.stringify({
         title: 'Miss Amal Biology 🧬',
-        body: `${c.cat === 'homework' ? 'تم رفع واجب جديد' : c.cat === 'exam' ? 'تم رفع امتحان جديد' : 'تم رفع محتوى جديد'}: ${c.title}`,
+        body: `${c.cat === 'exam' ? 'تم رفع امتحان جديد' : 'تم رفع فيديو جديد'}: ${c.title}`,
         tag: `content-${c.id}`,
       })
-
-      let sent = 0, failed = 0
-      const dead: string[] = []
-      for (let i = 0; i < list.length; i += 40) {
-        const res = await Promise.allSettled(list.slice(i, i + 40).map((s: { endpoint: string; p256dh: string; auth: string }) =>
-          webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400 })))
-        res.forEach((r, j) => {
-          if (r.status === 'fulfilled') sent++
-          else {
-            failed++
-            const code = (r.reason as { statusCode?: number })?.statusCode
-            if (code === 404 || code === 410) dead.push(list[i + j].endpoint)   // الاشتراك انتهى
-          }
-        })
-      }
-      if (dead.length) await admin.from('push_subscriptions').delete().in('endpoint', dead)
-      return json({ students: ids.length, devices: list.length, sent, failed })
+      return json(await pushTo(admin, ids, payload))
     }
 
     // إشعار بملفات جديدة في المكتبة (لكل الطلاب)
