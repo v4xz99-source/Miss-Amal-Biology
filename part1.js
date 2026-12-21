@@ -39,7 +39,7 @@ const BNS=['b1','b2','b3','b4'];
 const GRO={3:'تالتة ثانوي'};               // المراحل المتاحة للاختيار (تالتة ثانوي فقط)
 const GRA={all:'كل المراحل',...GR},GPA={all:'كل المجموعات',...GP};   // خيارات المحتوى (فيها "الكل")
 const forMe=(v,u)=>(v.grade==='all'||v.grade===u.grade)&&(v.group==='all'||v.group===u.group);
-const VAPID_PUBLIC='BEDPl-pOeQyLsFcSjOw558Rqy4pqtoVVoIZKXdhrN5gpTt9nls1V-CjpH9SAV6anPlDDXGAnPBGEy9wNutwe7MY';   // مفتاح الإشعارات العام (آمن للنشر)
+const VAPID_PUBLIC='BNy8_U1IWeQqnKA4wNx17XsOsjDwvEZqFivoxfRL7aByW2FsYNzRiV_efFHiQAR94E6rv_gVbrBludgynTA4_jU';   // مفتاح الإشعارات العام (آمن للنشر)
 const MAX_FILE=50*1024*1024; // حد الخطة المجانية في Supabase
 
 /* وضع خفيف للأجهزة الضعيفة */
@@ -231,6 +231,11 @@ function registerSW(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;refreshPwa()});
 addEventListener('appinstalled',()=>{deferredPrompt=null;refreshPwa()});
 function b64ToU8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+const u8b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function dropStaleSub(reg){   // اشتراك قديم بمفتاح مختلف = بيفشل، نمسحه ونشترك من جديد
+  const sub=reg&&await reg.pushManager.getSubscription();
+  if(sub&&sub.options&&sub.options.applicationServerKey&&u8b64(sub.options.applicationServerKey)!==VAPID_PUBLIC){try{await sub.unsubscribe()}catch(e){}return null}
+  return sub}
 async function checkPush(){
   if(!me||me.admin){pushState='unknown';return refreshPwa()}
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
@@ -238,7 +243,7 @@ async function checkPush(){
   if(Notification.permission==='denied'){pushState='denied';return refreshPwa()}
   try{
     const reg=swReg||await navigator.serviceWorker.getRegistration();
-    const sub=reg&&await reg.pushManager.getSubscription();
+    const sub=await dropStaleSub(reg);
     if(sub&&Notification.permission==='granted'){pushState='on';sb.rpc('save_push',{p_endpoint:sub.endpoint,p_p256dh:btoa(String.fromCharCode(...new Uint8Array(sub.getKey('p256dh')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),p_auth:btoa(String.fromCharCode(...new Uint8Array(sub.getKey('auth')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}).then(()=>{},()=>{})}
     else{pushState='off';armAutoPush()}
   }catch(e){pushState='off'}
@@ -255,7 +260,7 @@ async function enablePush(quiet){
     const perm=await Notification.requestPermission();
     if(perm!=='granted'){pushState=perm==='denied'?'denied':'off';return refreshPwa()}
     const reg=await navigator.serviceWorker.ready;
-    let sub=await reg.pushManager.getSubscription();
+    let sub=await dropStaleSub(reg);
     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID_PUBLIC)});
     const j=sub.toJSON();
     const {error}=await sb.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
@@ -469,10 +474,13 @@ function renderInner(){
 }
 
 /* ---------- student ---------- */
+/* ---------- القايمة الجانبية ---------- */
+const NI=(on,fn,ic,l,badge)=>`<a class="ni ${on?'on':''}" onclick="${fn}"><i>${ic}</i><span>${l}</span>${badge?`<b class="nb">${badge}</b>`:''}</a>`;
+const sideHead=(name,sub,chips)=>`<button class="sx" aria-label="إغلاق" onclick="menuOpen=false;render()">✕</button><div class="sh"><div class="sav"><div class="avatar" style="position:static;margin:0;width:78px;height:78px;font-size:38px">${aav()}</div></div><b>${esc(name)}</b><div class="ssub">${sub}</div>${chips?`<div class="schips">${chips}</div>`:''}</div>`;
 function studentShell(u){
   const mine=videos.filter(v=>forMe(v,u)),by=c=>mine.filter(v=>v.cat===c);
   const nsec={home:'lesson',videos:'lesson',exam:'exam',library:'library'};
-  const nav=(k,l)=>{const n=nsec[k]&&view!==k?newCnt(nsec[k]):0;return `<a class="${view===k?'on':''}" onclick="go('${k}')">${l}${n?`<b class="nb">${n}</b>`:''}</a>`};
+  const nav=(k,ic,l)=>NI(view===k,`go('${k}')`,ic,l,nsec[k]&&view!==k?newCnt(nsec[k]):0);
   const sec={home:['lesson','فيديوهات'],videos:['lesson','فيديوهات'],exam:['exam','فيديوهات الإمتحانات']};
   let body='';
   if(sec[view]){
@@ -484,11 +492,12 @@ function studentShell(u){
     body=`${profileHead(u)}${profileEditor(u)}`;
   }
   return `<div class="layout">${menuOpen?'<div class="sback" onclick="menuOpen=false;render()"></div>':''}<div class="side ${menuOpen?'open':''}">
-    <div class="title" style="font-size:18px;margin:6px 0 14px">Miss Amal Biology</div>
-    ${nav('home','🏠 الرئيسية')}${nav('videos','🎬 فيديوهات مجموعتي')}${nav('exam','🎯 فيديوهات الإمتحانات')}${nav('library','📚 المكتبة')}${nav('profile','👤 البروفايل')}
-    <h4>مرحلتي</h4><a class="on">${GR[u.grade]}</a>
-    <h4>مجموعتي</h4><a class="on">${GP[u.group]}</a>
-    <h4>&nbsp;</h4><a onclick="logout()" style="color:var(--danger)">🚪 تسجيل خروج</a>
+    ${sideHead(u.name,'طالب في Miss Amal Biology 🧬',`<span>${GR[u.grade]}</span><span>${GP[u.group]}</span>`)}
+    <div class="nl">
+    <h4>التعلّم</h4>${nav('home','🏠','الرئيسية')}${nav('videos','🎬','فيديوهات مجموعتي')}${nav('exam','🎯','فيديوهات الإمتحانات')}
+    <h4>المصادر</h4>${nav('library','📚','المكتبة')}
+    <h4>حسابي</h4>${nav('profile','👤','البروفايل')}
+    </div><a class="ni out" onclick="logout()"><i>🚪</i><span>تسجيل خروج</span></a>
   </div><div class="main"><div class="topbar"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><button class="themeBtn" aria-label="الثيم" onclick="themeModal()">🎨</button></div>${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${view==='home'?newBanner():''}${body}</div></div>`;
 }
 function teacherCard(){
