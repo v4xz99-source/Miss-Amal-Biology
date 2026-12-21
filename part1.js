@@ -347,7 +347,7 @@ async function flushProg(){
     if(error){const n=pend[id]=pend[id]||{sec:0,done:false,manual:false};n.sec+=q.sec;n.done=n.done||q.done;n.manual=n.manual||q.manual}}
 }
 function stOf(uid,id){const p=prog[uid]&&prog[uid][id];if(!p)return 'none';if(p.done)return 'done';return p.first?'part':'none'}
-function updBadge(id){const el=$('st_'+id);if(!el||!me||me.admin)return;const st=stOf(me.id,id);el.className='tag st-'+st;el.textContent=ST[st]}
+function updBadge(id){const el=$('st_'+id);if(!el||!me||me.admin)return;const st=stOf(me.id,id);el.className='tag st-'+st;el.textContent=ST[st];const c=el.closest('.vid');if(c)c.classList.toggle('is-done',st==='done')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&sb)flushProg()});
 window.addEventListener('pagehide',()=>{if(sb)flushProg()});
 
@@ -401,8 +401,13 @@ function playYT(el){
 }
 function imgClick(el,id,t){if(t)markDone(id);showModal(`<img src="${el.src}" style="width:100%;border-radius:10px"><button class="btn ghost" style="margin-top:10px" onclick="closeModal()">إغلاق</button>`)}
 function fileClick(id,t){if(t)markDone(id)}
+let vFilter='all';
+function setVF(f){vFilter=f;render()}
 function progSummary(u,list){const d=list.filter(v=>stOf(u.id,v.id)==='done').length,t=list.length;if(!t)return '';const pc=Math.round(d/t*100);
-  return `<div class="card"><b>تقدمك: ${d} من ${t}</b> (${pc}%)<div class="bar"><i style="width:${pc}%"></i></div></div>`}
+  const msg=pc===100?'ما شاء الله! خلّصت كل الفيديوهات 🏆':pc>=60?'قربت تخلّص، كمّل 💪':pc>0?'بداية حلوة، كمّل 🔥':'ابدأ بأول فيديو 🚀';
+  const f=(k,l)=>`<button class="vchip ${vFilter===k?'on':''}" onclick="setVF('${k}')">${l}</button>`;
+  return `<div class="pcard"><div class="ring" style="--p:${pc}"><b>${pc}<small>%</small></b></div><div class="pinfo"><b>شاهدت ${d} من ${t}</b><span>${msg}</span><div class="bar"><i style="width:${pc}%"></i></div></div></div>
+  <div class="vchips">${f('all','الكل ('+t+')')}${f('none','⏳ لم أشاهد ('+list.filter(v=>stOf(u.id,v.id)!=='done').length+')')}${f('done','✅ شاهدتها ('+d+')')}</div>`}
 /* ---------- الجديد اللي ما اتشافش ---------- */
 const SECS=['lesson','exam','library'];let cut={},seen={};
 const skey=s=>'ma_seen_'+(me&&me.id)+'_'+s;
@@ -422,9 +427,10 @@ function newBanner(){const a=newItems('lesson',cut).length,b=newItems('exam',cut
   return `<div class="card newb"><b>🆕 نزل جديد من آخر مرة دخلت فيها</b><div style="margin-top:6px;font-size:14px">${p.join(' • ')}</div></div>`}
 function vidCards(list,track){
   if(!list.length)return '<div class="empty">لسه مفيش محتوى هنا 📭</div>';
-  return `<div class="grid">${list.map(v=>{const st=track&&me&&!me.admin?stOf(me.id,v.id):null;
-    return `<div class="vid"><div class="v">${media(v,track)}</div><div class="t">${esc(v.title)}<div><span class="tag">${GRA[v.grade]}</span><span class="tag">${GPA[v.group]}</span>${v.created&&v.created>(cut[secOf(v)]||Infinity)?'<span class="tag st-new">🆕 جديد</span>':''}${st?`<span class="tag st-${st}" id="st_${v.id}">${ST[st]}</span>`:''}</div>
-    </div></div>`}).join('')}</div>`;
+  const stu=track&&me&&!me.admin;
+  if(stu&&vFilter!=='all'){list=list.filter(v=>(stOf(me.id,v.id)==='done')===(vFilter==='done'));if(!list.length)return `<div class="empty">${vFilter==='done'?'لسه ما خلّصتش أي فيديو 🎬':'خلّصت كل الفيديوهات 🎉'}</div>`}
+  return `<div class="grid">${list.map((v,i)=>{const st=stu?stOf(me.id,v.id):null,nw=v.created&&v.created>(cut[secOf(v)]||Infinity);
+    return `<div class="vid ${st==='done'?'is-done':''}"><div class="v">${media(v,track)}${st?`<div class="vstat"><span class="tag st-${st}" id="st_${v.id}">${ST[st]}</span></div>`:''}${nw?'<div class="vnew">🆕 جديد</div>':''}</div><div class="t"><div class="vt">${esc(v.title)}</div><div class="vm"><span>🎓 ${GRA[v.grade]}</span><span>👥 ${GPA[v.group]}</span></div></div></div>`}).join('')}</div>`;
 }
 function trackVideo(el){
   const id=el.dataset.item;let last=0,w=0;
@@ -485,7 +491,7 @@ function studentShell(u){
   let body='';
   if(sec[view]){
     const [c,t]=sec[view],list=by(c);
-    body=`${view==='home'||view==='videos'?profileHead(u):''}<h3 style="margin-bottom:12px">${t} ${view==='home'||view==='videos'?GP[u.group]+' - '+GR[u.grade]:''}</h3>${progSummary(u,list)}${vidCards(list,true)}`;
+    body=`${view==='home'||view==='videos'?profileHead(u):''}<div class="vhead"><h3>${view==='exam'?'🎯':'🎬'} ${t}</h3>${view==='home'||view==='videos'?`<div class="vchipsH"><span>${GP[u.group]}</span><span>${GR[u.grade]}</span></div>`:''}</div>${progSummary(u,list)}${vidCards(list,true)}`;
   }else if(view==='library'){
     body=libraryView(u);
   }else if(view==='profile'){
