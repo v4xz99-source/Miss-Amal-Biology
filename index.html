@@ -317,6 +317,37 @@ html[data-theme="white"] .mback{background:rgba(20,40,32,.35)}
 .lb-spin{position:absolute;color:#fff;font-size:28px;display:none}
 .lb-n{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .lb-r{right:8px}.lb-l{left:8px}
+
+/* ---------- القايمة الجانبية الجديدة ---------- */
+.side{display:flex;flex-direction:column;position:relative}
+.sx{display:none}
+.sh{position:relative;text-align:center;padding:26px 14px 18px;margin:-18px -14px 12px;border-radius:0 0 28px 28px;background:radial-gradient(120% 90% at 50% 0%,rgba(240,207,122,.18),transparent 70%),linear-gradient(180deg,var(--card2),transparent);border-bottom:1px solid var(--line)}
+.sav{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,var(--ac),var(--ac2),var(--gold),var(--ac));box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 28px -4px var(--ac);display:flex;align-items:center;justify-content:center}
+.sav .avatar{border:3px solid var(--bgB,#0b1f19);overflow:hidden}
+.sh b{display:block;font-size:17px;color:var(--tx)}
+.ssub{font-size:12px;color:var(--mut);margin-top:3px}
+.schips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.schips span{padding:4px 11px;border-radius:99px;font-size:11.5px;font-weight:700;color:var(--gold);background:rgba(240,207,122,.12);border:1px solid rgba(240,207,122,.3)}
+.nl{flex:1}
+.side h4{display:flex;align-items:center;gap:8px;margin:16px 8px 6px;font-size:11px;letter-spacing:.5px;color:var(--mut);opacity:.85}
+.side h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.side a.ni{display:flex;align-items:center;gap:12px;padding:9px 10px;margin-bottom:4px;border-radius:15px;font-size:14.5px;font-weight:600;box-shadow:none;transition:background .2s,transform .15s}
+.side a.ni i{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-style:normal;flex-shrink:0;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:.2s}
+.side a.ni span{flex:1;min-width:0}
+.side a.ni:hover{transform:none;background:rgba(255,255,255,.05)}.side a.ni:active{transform:scale(.97)}
+.side a.ni.on{color:var(--gold);box-shadow:none;background:linear-gradient(270deg,rgba(240,207,122,.2),rgba(240,207,122,.03))}
+.side a.ni.on i{background:linear-gradient(180deg,var(--b1),var(--b2));border-color:transparent;box-shadow:0 5px 14px -4px var(--bgl)}
+.side a.ni .nb{margin:0}
+.side a.ni.out{margin-top:14px;color:var(--danger);font-weight:700;border:1px solid rgba(251,113,133,.3);background:rgba(251,113,133,.08)}
+.side a.ni.out i{background:rgba(251,113,133,.15);border-color:rgba(251,113,133,.3)}
+html[data-theme="white"] .side a.ni i{background:#f3f4f6;border-color:#e5e7eb}html[data-theme="white"] .side a.ni.on{color:#111}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+@media(max-width:760px){
+ .side.open{width:84%;max-width:330px;padding:18px 14px 16px;animation:slideIn .28s cubic-bezier(.2,.9,.3,1);box-shadow:-24px 0 60px rgba(0,0,0,.6);background:linear-gradient(180deg,var(--surf2),var(--bgB,#04120e))}
+ .sback{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fadeB .25s}
+ .side.open .sx{display:flex;position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--tx);font-size:14px;cursor:pointer;z-index:2}
+}
+@keyframes fadeB{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -339,9 +370,9 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.rea
 <div id="app"></div>
 <div id="mroot"></div>
 
-<script defer src="part1.js?v=20261225" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
+<script defer src="part1.js?v=20261228" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
 <script defer src="part2.js?v=20261225" onerror="window.__appState='part2.js مش موجود على GitHub'"></script>
-<script defer src="part3.js?v=20261226" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
+<script defer src="part3.js?v=20261228" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
 <script>setTimeout(function(){if(!window.__appLoaded&&window.__showErr)window.__showErr(window.__appState||"app.js ما اشتغلش (غالباً ناقص أو اسمه غلط على GitHub)")},4000)</script>
 
 </body>
