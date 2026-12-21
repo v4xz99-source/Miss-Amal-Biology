@@ -7,13 +7,17 @@ async function callAdmin(body){
   if(data&&data.error)throw new Error(data.error);return data;
 }
 function adminShell(){
-  const nav=(k,l)=>`<a class="${adminTab===k?'on':''}" onclick="goA('${k}')">${l}</a>`;
+  const pq=requests.filter(r=>r.status==='pending').length;
+  const nav=(k,ic,l,bd)=>NI(adminTab===k,`goA('${k}')`,ic,l,bd);
   const body=adminTab==='dash'?dashView():adminTab==='students'?studentsView():adminTab==='videos'?videosView():adminTab==='track'?trackView():adminTab==='requests'?requestsView():adminTab==='library'?libraryAdminView():adminProfileView();
   return `<div class="layout">${menuOpen?'<div class="sback" onclick="menuOpen=false;render()"></div>':''}<div class="side ${menuOpen?'open':''}">
-    <div style="text-align:center;margin-bottom:12px"><div class="avatar" style="position:static;margin:0 auto 8px;width:72px;height:72px;font-size:36px">${aav()}</div><b>${esc(admin.display||prof.name)}</b><div style="color:var(--mut);font-size:12px">الأدمن</div></div>
-    ${nav('dash','📊 لوحة التحكم')}${nav('students','👥 الطلاب')}${nav('requests','📨 طلبات الرجوع'+(requests.filter(r=>r.status==='pending').length?' ('+requests.filter(r=>r.status==='pending').length+')':''))}${nav('track','📈 متابعة الطلاب')}${nav('videos','🎬 الفيديوهات والملفات')}${nav('profile','⚙️ حسابي وكلمة المرور')}${nav('library','📚 المكتبة (رفع PDF / صور)')}
-    <a onclick="goA(adminTab,true)">🔄 تحديث البيانات</a>
-    <h4>&nbsp;</h4><a onclick="logout()" style="color:var(--danger)">🚪 تسجيل خروج</a>
+    ${sideHead(admin.display||prof.name,'مدرّسة الأحياء 🧬','<span>👑 الأدمن</span>')}
+    <div class="nl">
+    <h4>الرئيسية</h4>${nav('dash','📊','لوحة التحكم')}
+    <h4>الطلاب</h4>${nav('students','👥','الطلاب')}${nav('requests','📨','طلبات الرجوع',pq)}${nav('track','📈','متابعة الطلاب')}
+    <h4>المحتوى</h4>${nav('videos','🎬','الفيديوهات والملفات')}${nav('library','📚','المكتبة (صور / PDF)')}
+    <h4>الحساب</h4>${nav('profile','⚙️','حسابي وكلمة المرور')}${NI(false,'goA(adminTab,true)','🔄','تحديث البيانات')}
+    </div><a class="ni out" onclick="logout()"><i>🚪</i><span>تسجيل خروج</span></a>
   </div><div class="main"><div class="topbar"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><button class="themeBtn" aria-label="الثيم" onclick="themeModal()">🎨</button></div><div id="pwaSlot">${pwaInner()}</div>${body}</div></div>`;
 }
 
