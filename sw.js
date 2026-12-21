@@ -20,15 +20,21 @@ self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
   const scope = self.registration.scope;
-  e.waitUntil(self.registration.showNotification(d.title || 'Miss Amal Biology 🧬', {
-    body: d.body || 'في محتوى جديد على المنصة',
-    icon: scope + 'icon-192.png',
-    badge: scope + 'icon-192.png',
-    dir: 'rtl', lang: 'ar',
-    tag: d.tag || 'new-content',
-    renotify: true,
-    data: { url: d.url || scope },
-  }));
+  e.waitUntil((async () => {
+    await self.registration.showNotification(d.title || 'Miss Amal Biology 🧬', {
+      body: d.body || 'في محتوى جديد على المنصة',
+      icon: scope + 'icon-192.png',
+      badge: scope + 'icon-192.png',
+      dir: 'rtl', lang: 'ar',
+      tag: d.tag || ('n-' + Date.now()),
+      renotify: true,
+      data: { url: d.url || scope },
+    });
+    try {   // رقم على أيقونة التطبيق = عدد الإشعارات اللي لسه ما اتفتحتش
+      const n = (await self.registration.getNotifications()).length;
+      if (self.navigator && self.navigator.setAppBadge) await self.navigator.setAppBadge(n || 1);
+    } catch (_) {}
+  })());
 });
 
 self.addEventListener('notificationclick', (e) => {
