@@ -1,3 +1,27 @@
+
+/* ---------- رسائل المنصة (بديل نافذة المتصفح) ---------- */
+(function(){
+  const q=[];let open=false;
+  const esc2=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function kind(t){return /مشكلة|تعذر|فشل|خطأ|ما اتبعتش|مش |غير |Error|rejected/i.test(t)&&!/^تم الرفع ✅\n/.test(t)?'bad':/✅|^تم/.test(t)?'ok':'info'}
+  function show(m){
+    open=true;
+    const k=m.type||kind(m.text),ic={ok:'✓',bad:'!',info:'i',ask:'?'}[k];
+    const lines=String(m.text).replace(/✅|⚠️/g,'').trim().split('\n').map(x=>x.trim()).filter(Boolean);
+    const title=lines.shift()||'';
+    const el=document.createElement('div');el.className='dlg';
+    el.innerHTML=`<div class="dlg-b"></div><div class="dlg-c dk-${k}" role="dialog" aria-modal="true"><div class="dlg-i"><span>${ic}</span></div><div class="dlg-t">${esc2(title)}</div>${lines.length?`<div class="dlg-m">${lines.map(esc2).join('<br>')}</div>`:''}<div class="dlg-a">${m.ask?'<button class="dlg-n">إلغاء</button>':''}<button class="dlg-ok ${k==='bad'||m.danger?'dng':''}">${m.ask?(m.danger?'تأكيد الحذف':'تأكيد'):'تمام'}</button></div></div>`;
+    document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));
+    const done=v=>{el.classList.remove('on');setTimeout(()=>{el.remove();open=false;m.res&&m.res(v);next()},220)};
+    el.querySelector('.dlg-ok').onclick=()=>done(true);
+    const n=el.querySelector('.dlg-n');if(n)n.onclick=()=>done(false);
+    el.querySelector('.dlg-b').onclick=()=>done(!m.ask);
+    el.querySelector('.dlg-ok').focus();
+  }
+  function next(){if(!open&&q.length)show(q.shift())}
+  window.alert=t=>{q.push({text:t});next()};
+  window.askConfirm=(t,danger)=>new Promise(r=>{q.push({text:t,ask:true,type:'ask',danger,res:r});next()});
+})();
 /* =====================================================
    ⚙️ إعدادات Supabase  (من Project Settings -> API)
    ===================================================== */
