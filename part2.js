@@ -123,7 +123,7 @@ async function saveAlbum(key){const g=libGroups().find(x=>x.key===key),t=$('elt'
   closeModal();await loadLibrary();render()}
 async function delAlbum(key){
   const g=libGroups().find(x=>x.key===key);if(!g)return;
-  if(!confirm(g.img?'مسح الصور دي من المجموعة كلها؟':'مسح الملف ده؟'))return;
+  if(!await askConfirm(g.img?'مسح الصور دي من المجموعة كلها؟\nهتتمسح من عند كل الطلاب.':'مسح الملف ده؟',true))return;
   const {error}=await sb.from('library').delete().in('id',g.items.map(v=>v.id));if(error)return alert(errMsg(error));
   sb.storage.from('content').remove(g.items.flatMap(v=>[v.fileKey,v.thumb].filter(Boolean)));
   await loadLibrary();render();
