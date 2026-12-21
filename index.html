@@ -348,6 +348,28 @@ html[data-theme="white"] .side a.ni i{background:#f3f4f6;border-color:#e5e7eb}ht
  .side.open .sx{display:flex;position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--tx);font-size:14px;cursor:pointer;z-index:2}
 }
 @keyframes fadeB{from{opacity:0}to{opacity:1}}
+
+/* ---------- صفحة الفيديوهات ---------- */
+.vhead{margin:6px 0 14px}.vhead h3{font-size:21px;margin-bottom:8px}
+.vchipsH{display:flex;gap:7px;flex-wrap:wrap}.vchipsH span{padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700;color:var(--gold);background:rgba(240,207,122,.1);border:1px solid rgba(240,207,122,.28)}
+.pcard{display:flex;align-items:center;gap:16px;padding:16px;margin-bottom:12px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(135deg,var(--card2),var(--card));box-shadow:0 14px 34px -18px #000}
+.ring{--p:0;width:78px;height:78px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(closest-side,var(--bgB,#08201a) 76%,transparent 78%),conic-gradient(var(--ac) calc(var(--p)*1%),rgba(128,128,128,.22) 0);box-shadow:0 0 24px -6px var(--ac)}
+.ring b{font-size:22px;color:var(--tx)}.ring small{font-size:11px;color:var(--mut)}
+.pinfo{flex:1;min-width:0}.pinfo b{display:block;font-size:16px}.pinfo span{display:block;font-size:12.5px;color:var(--mut);margin:3px 0 6px}
+.pinfo .bar{height:7px;margin-top:0}
+.vchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}.vchips::-webkit-scrollbar{display:none}
+.vchip{flex-shrink:0;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+.vchip.on{color:var(--btx);border-color:transparent;background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:0 6px 16px -6px var(--bgl)}
+.vid .v{position:relative}
+.vstat{position:absolute;top:10px;right:10px;z-index:3;pointer-events:none}
+.vstat .tag{margin:0;padding:5px 12px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.18);color:#e5e7eb}
+.vstat .st-done{background:rgba(22,101,52,.85);color:#bbf7d0;border-color:rgba(134,239,172,.5)}.vstat .st-part{background:rgba(120,70,10,.85);color:#fde68a;border-color:rgba(253,230,138,.4)}
+.vnew{position:absolute;top:10px;left:10px;z-index:3;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:800;color:#3a2a00;background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.vid .t{padding:14px 15px 15px}.vt{font-size:15.5px;font-weight:800;line-height:1.55;color:var(--tx)}
+.vm{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.vm span{font-size:11.5px;font-weight:600;color:var(--mut);padding:3px 10px;border-radius:99px;background:rgba(128,128,128,.14)}
+.vid.is-done{border-color:rgba(74,222,128,.45);box-shadow:0 0 0 1px rgba(74,222,128,.15),0 14px 34px -18px rgba(34,197,94,.5)}
+html[data-theme="white"] .ring{background:radial-gradient(closest-side,#fff 76%,transparent 78%),conic-gradient(var(--ac) calc(var(--p)*1%),#e5e7eb 0)}
+html[data-theme="white"] .pcard{background:#fff}
 </style>
 </head>
 <body>
@@ -370,7 +392,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.rea
 <div id="app"></div>
 <div id="mroot"></div>
 
-<script defer src="part1.js?v=20261230" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
+<script defer src="part1.js?v=20261231" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
 <script defer src="part2.js?v=20261225" onerror="window.__appState='part2.js مش موجود على GitHub'"></script>
 <script defer src="part3.js?v=20261229" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
 <script>setTimeout(function(){if(!window.__appLoaded&&window.__showErr)window.__showErr(window.__appState||"app.js ما اشتغلش (غالباً ناقص أو اسمه غلط على GitHub)")},4000)</script>
