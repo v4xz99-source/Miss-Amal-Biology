@@ -319,7 +319,7 @@ html[data-theme="white"] .mback{background:rgba(20,40,32,.35)}
 .lb-r{right:8px}.lb-l{left:8px}
 
 /* ---------- القايمة الجانبية الجديدة ---------- */
-.side{display:flex;flex-direction:column;position:relative}
+.side{position:relative}@media(min-width:761px){.side{display:flex;flex-direction:column}}@media(max-width:760px){.side:not(.open){display:none!important}.side.open{display:flex;flex-direction:column}}
 .sx{display:none}
 .sh{position:relative;text-align:center;padding:26px 14px 18px;margin:-18px -14px 12px;border-radius:0 0 28px 28px;background:radial-gradient(120% 90% at 50% 0%,rgba(240,207,122,.18),transparent 70%),linear-gradient(180deg,var(--card2),transparent);border-bottom:1px solid var(--line)}
 .sav{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,var(--ac),var(--ac2),var(--gold),var(--ac));box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 28px -4px var(--ac);display:flex;align-items:center;justify-content:center}
@@ -372,7 +372,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.rea
 
 <script defer src="part1.js?v=20261228" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
 <script defer src="part2.js?v=20261225" onerror="window.__appState='part2.js مش موجود على GitHub'"></script>
-<script defer src="part3.js?v=20261228" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
+<script defer src="part3.js?v=20261229" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
 <script>setTimeout(function(){if(!window.__appLoaded&&window.__showErr)window.__showErr(window.__appState||"app.js ما اشتغلش (غالباً ناقص أو اسمه غلط على GitHub)")},4000)</script>
 
 </body>
