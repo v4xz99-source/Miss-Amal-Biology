@@ -41,7 +41,7 @@ function libGroups(){
     return Object.assign(g,{title:f.title,by:f.by,uploader:f.uploader,grp:f.grp,img:isImg(f),created:Math.max(...g.items.map(x=>x.created||0))})}).sort((a,b)=>b.created-a.created);
 }
 function libCard(g,admin){
-  const n=g.items.length,can=admin||(me&&g.uploader===me.id),fresh=g.created&&Date.now()-g.created<3*864e5;
+  const n=g.items.length,can=admin||(me&&g.uploader===me.id),fresh=g.created&&g.created>(cut.library||Infinity)&&g.uploader!==(me&&me.id);
   const menu=can?`<div class="kebab"><button class="kb" aria-label="خيارات" onclick="kebab(event,'${g.key}')">⋮</button><div class="kmenu" id="km_${g.key}" hidden>${admin?`<button onclick="editAlbum('${g.key}')">✏️ تعديل</button>`:''}<button class="dng" onclick="delAlbum('${g.key}')">🗑 ${g.img?'Delete photos':'Delete file'}</button></div></div>`:'';
   let body;
   if(g.img){
@@ -108,7 +108,7 @@ async function addLib(){
   const grp=$('lgp').value,t=$('lt').value.trim(),ok=await doLibUpload(fs,t,grp,false);
   if(ok){
     try{const r=await callAdmin({action:'notify_library',title:t||'ملفات جديدة',count:ok,grp});
-      alert(r.devices?`تم الرفع ✅\nوصل الإشعار لـ ${r.sent} جهاز`:`تم الرفع ✅\nمفيش طالب مفعّل الإشعارات لسه.`)}
+      alert(r.devices?`تم الرفع ✅\nوصل الإشعار لـ ${r.sent} جهاز${r.failed?' (فشل '+r.failed+')':''}${r.err?'\nالسبب: '+r.err:''}`:`تم الرفع ✅\nمفيش طالب مفعّل الإشعارات لسه.`)}
     catch(e){alert('تم الرفع ✅ لكن الإشعار ما اتبعتش: '+errMsg(e))}
   }
 }
