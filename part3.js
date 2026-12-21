@@ -168,7 +168,7 @@ async function addVideo(){
     await Promise.all([loadContent(),loadAdminData()]);render();
     if(wantNotify&&ins){
       try{const r=await callAdmin({action:'notify',id:ins.id});
-        alert(r.devices?`تم الرفع ✅\nوصل الإشعار لـ ${r.sent} جهاز${r.failed?' (فشل '+r.failed+')':''}\n(${r.students} طالب في المجموعة، ${r.devices} جهاز مفعّل الإشعارات)`:`تم الرفع ✅\nمفيش طالب مفعّل الإشعارات لسه من ${r.students} طالب في المجموعة.`)}
+        alert(r.devices?`تم الرفع ✅\nوصل الإشعار لـ ${r.sent} جهاز${r.failed?' (فشل '+r.failed+')':''}${r.err?'\nالسبب: '+r.err:''}\n(${r.students} طالب في المجموعة، ${r.devices} جهاز مفعّل الإشعارات)`:`تم الرفع ✅\nمفيش طالب مفعّل الإشعارات لسه من ${r.students} طالب في المجموعة.`)}
       catch(e){alert('تم الرفع ✅ لكن الإشعار ما اتبعتش: '+errMsg(e))}
     }
   }catch(e){
