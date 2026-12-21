@@ -278,20 +278,9 @@ function trackDetail(id){
 /* --- admin profile --- */
 function adminProfileView(){
   return `<h3 style="margin-bottom:12px">⚙️ حساب الأدمن</h3>
-  <div class="card"><h4 style="margin-bottom:10px">الصورة الشخصية</h4>
-  <div class="avatar" style="position:static;margin:0 0 12px;width:100px;height:100px">${aav()}</div>
-  <label>📷 اختار صورة من معرض الموبايل (أو صوّر صورة جديدة)</label><input type="file" accept="image/*" onchange="upImg(this,'avatar')">
-  <div id="upmsg" style="color:var(--ac);font-size:13px;margin-bottom:8px"></div>
-  <label>أو اختار Avatar</label><div class="avs">${AVS.concat(['👩‍🏫','👩‍🔬']).map(a=>`<span class="${!prof.avatarImg&&prof.avatar===a?'on':''}" onclick="setAvatar('${a}')">${a}</span>`).join('')}</div>
-  ${prof.avatarImg?'<button class="btn ghost sm" onclick="setAvatar(\''+prof.avatar+'\')">شيل الصورة</button>':''}</div>
-  <div class="card"><h4 style="margin-bottom:10px">الاسم</h4>
-  <label>الاسم الظاهر للطلاب</label><input id="ad" value="${esc(prof.display||'Miss Amal')}">
-  <label>اسم الدخول</label><input id="an" value="${esc(prof.name)}"><button class="btn sm" onclick="saveAdminName()">حفظ</button></div>
-  <div class="card"><h4 style="margin-bottom:10px">🔑 تغيير كلمة المرور</h4>
-  <label>الباسورد الحالي</label><input id="ap0" type="password">
-  <label>الباسورد الجديد (6 على الأقل)</label><input id="ap1" type="password">
-  <label>تأكيد الباسورد الجديد</label><input id="ap2" type="password">
-  <button class="btn" onclick="changePass('ap')">تغيير كلمة المرور</button></div>`;
+  ${avCard(prof,['👩‍🏫','👩‍🔬'])}
+  ${pcard('✏️','الاسم','الاسم اللي بيظهر للطلاب واسم الدخول',`<div class="pwf"><label>الاسم الظاهر للطلاب</label><input id="ad" value="${esc(prof.display||'Miss Amal')}"></div><div class="pwf"><label>اسم الدخول</label><input id="an" value="${esc(prof.name)}"></div><button class="btn" onclick="saveAdminName()">💾 حفظ</button>`)}
+  ${passCard('ap')}`;
 }
 async function saveAdminName(){
   const n=$('an').value.trim();if(!n)return alert('اكتب اسم');
