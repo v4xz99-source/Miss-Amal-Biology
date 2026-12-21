@@ -485,6 +485,15 @@ function renderInner(){
 /* ---------- القايمة الجانبية ---------- */
 const NI=(on,fn,ic,l,badge)=>`<a class="ni ${on?'on':''}" onclick="${fn}"><i>${ic}</i><span>${l}</span>${badge?`<b class="nb">${badge}</b>`:''}</a>`;
 const sideHead=(name,sub,chips)=>`<button class="sx" aria-label="إغلاق" onclick="menuOpen=false;render()">✕</button><div class="sh"><div class="sav"><div class="avatar" style="position:static;margin:0;width:78px;height:78px;font-size:38px">${aav()}</div></div><b>${esc(name)}</b><div class="ssub">${sub}</div>${chips?`<div class="schips">${chips}</div>`:''}</div>`;
+function studentHero(u,mine){
+  const bn=u.banner||{},bv=bn.t==='video'?`<video src="${esc(bn.v)}" autoplay muted loop playsinline></video>`:'';
+  const tv=mine.filter(v=>true),d=tv.filter(v=>stOf(u.id,v.id)==='done').length,pc=tv.length?Math.round(d/tv.length*100):0;
+  const tav=admin.avatarImg?`<img src="${esc(admin.avatarImg)}">`:admin.avatar;
+  return `<div class="hero"><div class="hbanner ${bannerCls(bn)}" ${bannerStyle(bn)}>${bv}<div class="hshade"></div>
+    <div class="htea"><div class="mini">${tav}</div><span>مدرّستك<b>${esc(admin.display||'Miss Amal')}</b></span></div></div>
+   <div class="hbody"><div class="sav hsav"><div class="avatar" style="position:static;margin:0;width:78px;height:78px;font-size:38px">${avatarHTML(u)}</div></div>
+    <div class="hname"><b>${esc(u.name)}</b><div class="hch"><span>🎓 ${GR[u.grade]}</span><span>👥 ${GP[u.group]}</span></div></div></div>
+   <div class="hstats"><div><b>${tv.length}</b><span>🎬 فيديو</span></div><div><b>${d}</b><span>✅ شاهدتها</span></div><div><b>${tv.length-d}</b><span>⏳ باقي</span></div></div></div>`}
 function studentShell(u){
   const mine=videos.filter(v=>forMe(v,u)),by=c=>mine.filter(v=>v.cat===c);
   const nsec={home:'lesson',videos:'lesson',exam:'exam',library:'library'};
@@ -493,7 +502,7 @@ function studentShell(u){
   let body='';
   if(sec[view]){
     const [c,t]=sec[view],list=by(c);
-    body=`${view==='home'||view==='videos'?profileHead(u):''}<div class="vhead"><h3>${view==='exam'?'🎯':'🎬'} ${t}</h3>${view==='home'||view==='videos'?`<div class="vchipsH"><span>${GP[u.group]}</span><span>${GR[u.grade]}</span></div>`:''}</div>${progSummary(u,list)}${vidCards(list,true)}`;
+    body=`${view==='home'||view==='videos'?studentHero(u,mine):''}<div class="vhead"><h3>${view==='exam'?'🎯':'🎬'} ${t}</h3></div>${progSummary(u,list)}${vidCards(list,true)}`;
   }else if(view==='library'){
     body=libraryView(u);
   }else if(view==='profile'){
@@ -506,7 +515,7 @@ function studentShell(u){
     <h4>المصادر</h4>${nav('library','📚','المكتبة')}
     <h4>حسابي</h4>${nav('profile','👤','البروفايل')}
     </div><a class="ni out" onclick="logout()"><i>🚪</i><span>تسجيل خروج</span></a>
-  </div><div class="main"><div class="topbar"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><button class="themeBtn" aria-label="الثيم" onclick="themeModal()">🎨</button></div>${teacherCard()}<div id="pwaSlot">${pwaInner()}</div>${view==='home'?newBanner():''}${body}</div></div>`;
+  </div><div class="main"><div class="topbar"><button class="menuBtn" aria-label="القائمة" onclick="menuOpen=!menuOpen;render()">☰</button><button class="themeBtn" aria-label="الثيم" onclick="themeModal()">🎨</button></div><div id="pwaSlot">${pwaInner()}</div>${view==='home'?newBanner():''}${body}</div></div>`;
 }
 function teacherCard(){
   const av=admin.avatarImg?`<img src="${esc(admin.avatarImg)}">`:admin.avatar;
@@ -517,17 +526,27 @@ function profileHead(u){
   const bv=u.banner.t==='video'?`<video src="${esc(u.banner.v)}" ${play?'autoplay':'preload="metadata"'} muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:18px"></video>`:'';
   return `<div class="banner ${bannerCls(u.banner)}" ${bannerStyle(u.banner)}>${bv}<div class="avatar">${avatarHTML(u)}</div><div class="pname">${esc(u.name)}<span>${u.grade?GR[u.grade]+' • '+GP[u.group]:'المدرّسة'}</span></div></div>`;
 }
+/* ---------- مكوّنات صفحة الحساب ---------- */
+const pcard=(ic,t,sub,body)=>`<div class="pc"><div class="pc-h"><i>${ic}</i><div><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div></div>${body}</div>`;
+const fileBtn=(id,acc,kind,ic,l)=>`<input id="${id}" type="file" accept="${acc}" hidden onchange="upImg(this,'${kind}')"><label class="pbtn" for="${id}"><span>${ic}</span>${l}</label>`;
+const pwF=(id,l)=>`<div class="pwf"><label>${l}</label><div class="pwr"><input id="${id}" type="password" autocomplete="off" ${id.endsWith('1')?`oninput="pwMeter(this.value,'${id.slice(0,-1)}')"`:''}><button type="button" class="pweye" aria-label="إظهار" onclick="pwEye('${id}',this)">👁</button></div>${id.endsWith('1')?`<div class="pwm" id="${id.slice(0,-1)}m"><div class="pwt"><i></i></div><span></span></div>`:''}</div>`;
+function pwEye(id,b){const i=$(id);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'👁':'🙈'}
+function pwMeter(v,p){const m=$(p+'m');if(!m)return;let sc=0;if(v.length>=6)sc++;if(v.length>=9)sc++;if(/[A-Za-z]/.test(v)&&/\d/.test(v))sc++;if(/[^A-Za-z0-9]/.test(v)||v.length>=12)sc++;
+  const L=['','ضعيف','مقبول','كويس','قوي جدًا'],C=['','#ef4444','#f59e0b','#84cc16','#22c55e'];if(!v)sc=0;
+  const bi=m.querySelector('i');bi.style.width=sc*25+'%';bi.style.background=C[sc]||'transparent';m.lastChild.textContent=L[sc]||'';m.lastChild.style.color=C[sc]}
+const passCard=p=>pcard('🔑','تغيير كلمة المرور','اختار باسورد قوي ومتقولوش لحد',`${pwF(p+'0','الباسورد الحالي')}${pwF(p+'1','الباسورد الجديد (6 على الأقل)')}${pwF(p+'2','تأكيد الباسورد الجديد')}<button class="btn" onclick="changePass('${p}')">🔒 تغيير كلمة المرور</button>`);
+const avCard=(u,extra)=>pcard('📷','الصورة الشخصية','بتظهر في المنصة كلها',`<div class="pav"><div class="sav"><div class="avatar" style="position:static;margin:0;width:78px;height:78px;font-size:38px">${avatarHTML(u)}</div></div>
+  <div class="pav-a">${fileBtn('pf_av','image/*','avatar','📷','اختار من المعرض / صوّر')}${u.avatarImg?`<button class="pbtn ghost" onclick="setAvatar('${u.avatar}')"><span>🗑</span>شيل الصورة</button>`:''}</div></div>
+  <div class="pl">أو اختار رمز</div><div class="avs">${AVS.concat(extra||[]).map(a=>`<span class="${!u.avatarImg&&u.avatar===a?'on':''}" onclick="setAvatar('${a}')">${a}</span>`).join('')}</div><div id="upmsg" class="pmsg"></div>`);
 function profileEditor(u){
-  return `<div id="pushRow">${pushRow()}</div><div class="card"><h3 style="margin-bottom:8px">بياناتي</h3><div style="line-height:2;font-size:14px">📱 رقمي: <span dir="ltr">${esc(u.phone||'—')}</span><br>👨‍👩‍👦 رقم ولي الأمر: <span dir="ltr">${esc(u.parentPhone||'—')}</span><br><small style="color:var(--mut)">لتعديل الأرقام كلّم المدرسة.</small></div></div>
-  <div class="card"><h3 style="margin-bottom:12px">الصورة الشخصية</h3>
-  <label>📷 اختار صورة من معرض الموبايل (أو صوّر صورة جديدة)</label><input type="file" accept="image/*" onchange="upImg(this,'avatar')">
-  <label>أو اختار Avatar</label><div class="avs">${AVS.map(a=>`<span class="${!u.avatarImg&&u.avatar===a?'on':''}" onclick="setAvatar('${a}')">${a}</span>`).join('')}</div>
-  ${u.avatarImg?'<button class="btn ghost sm" onclick="setAvatar(\''+u.avatar+'\')">شيل الصورة</button>':''}</div>
-  <div class="card"><h3 style="margin-bottom:12px">البانر المتحرك</h3>
-  <div class="bns">${BNS.map(b=>`<div class="${b} ${u.banner.t==='preset'&&u.banner.v===b?'on':''}" onclick="setBanner('${b}')"></div>`).join('')}</div>
-  <label>🎬 اختار صورة أو فيديو من المعرض للبانر (الفيديو لحد 10MB وبيشتغل في صفحة البروفايل بدون صوت)</label><input type="file" accept="image/*,video/*" onchange="upImg(this,'banner')">
-  <div id="upmsg" style="color:var(--ac);font-size:13px"></div></div>
-  <div class="card"><h3 style="margin-bottom:12px">🔑 تغيير كلمة المرور</h3><label>الباسورد الحالي</label><input id="mp0" type="password"><label>الباسورد الجديد (6 على الأقل)</label><input id="mp1" type="password"><label>تأكيد الباسورد الجديد</label><input id="mp2" type="password"><button class="btn" onclick="changePass('mp')">تغيير كلمة المرور</button></div>`;
+  const bn=u.banner||{},bcur=bn.t==='img'?`style="background-image:url('${esc(bn.v)}')"`:'';
+  return `<div id="pushRow">${pushRow()}</div>
+  ${pcard('📱','بياناتي','',`<div class="irow"><i>📱</i><span>رقمي</span><b dir="ltr">${esc(u.phone||'—')}</b></div><div class="irow"><i>👨‍👩‍👦</i><span>رقم ولي الأمر</span><b dir="ltr">${esc(u.parentPhone||'—')}</b></div><small class="pl">لتعديل الأرقام كلّم المدرسة.</small>`)}
+  ${avCard(u)}
+  ${pcard('🎨','البانر المتحرك','الخلفية اللي فوق بروفايلك',`<div class="bprev ${bannerCls(bn)}" ${bcur}>${bn.t==='video'?`<video src="${esc(bn.v)}" muted loop playsinline autoplay></video>`:''}<span>البانر الحالي</span></div>
+  <div class="bns">${BNS.map(b=>`<div class="${b} ${bn.t==='preset'&&bn.v===b?'on':''}" onclick="setBanner('${b}')"></div>`).join('')}</div>
+  ${fileBtn('pf_bn','image/*,video/*','banner','🖼️','صورة أو فيديو من المعرض')}<small class="pl">الفيديو لحد 10MB وبيشتغل بدون صوت.</small>`)}
+  ${passCard('mp')}`;
 }
 async function updateSelf(patch){
   const {error}=await sb.from('profiles').update(patch).eq('id',me.id);if(error)throw error;
