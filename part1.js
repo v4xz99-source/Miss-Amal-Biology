@@ -39,7 +39,7 @@ const BNS=['b1','b2','b3','b4'];
 const GRO={3:'تالتة ثانوي'};               // المراحل المتاحة للاختيار (تالتة ثانوي فقط)
 const GRA={all:'كل المراحل',...GR},GPA={all:'كل المجموعات',...GP};   // خيارات المحتوى (فيها "الكل")
 const forMe=(v,u)=>(v.grade==='all'||v.grade===u.grade)&&(v.group==='all'||v.group===u.group);
-const VAPID_PUBLIC='BNy8_U1IWeQqnKA4wNx17XsOsjDwvEZqFivoxfRL7aByW2FsYNzRiV_efFHiQAR94E6rv_gVbrBludgynTA4_jU';   // مفتاح الإشعارات العام (آمن للنشر)
+const VAPID_PUBLIC='BIZfFDlyzBpwHvk8-gaLoMlw_AtpqPm6HjjXGXeu-KS5WlP1od-Bl8Ug6xlUb7sKQ-qOk9YsVlzyvz5iqb1RoCA';   // مفتاح الإشعارات العام (آمن للنشر)
 const MAX_FILE=50*1024*1024; // حد الخطة المجانية في Supabase
 
 /* وضع خفيف للأجهزة الضعيفة */
