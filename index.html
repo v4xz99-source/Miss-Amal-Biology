@@ -370,6 +370,46 @@ html[data-theme="white"] .side a.ni i{background:#f3f4f6;border-color:#e5e7eb}ht
 .vid.is-done{border-color:rgba(74,222,128,.45);box-shadow:0 0 0 1px rgba(74,222,128,.15),0 14px 34px -18px rgba(34,197,94,.5)}
 html[data-theme="white"] .ring{background:radial-gradient(closest-side,#fff 76%,transparent 78%),conic-gradient(var(--ac) calc(var(--p)*1%),#e5e7eb 0)}
 html[data-theme="white"] .pcard{background:#fff}
+
+/* ---------- هيرو الطالب ---------- */
+.hero{border-radius:26px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 22px 50px -24px #000}
+.hbanner{position:relative;height:150px;background-size:cover;background-position:center}
+.hbanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 40%,rgba(0,0,0,.55))}
+.htea{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:9px;padding:5px 14px 5px 6px;border-radius:99px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);color:#fff}
+.htea .mini{width:32px;height:32px;box-shadow:0 0 0 2px rgba(240,207,122,.7)}
+.htea span{display:flex;flex-direction:column;font-size:10.5px;opacity:.9;line-height:1.35}.htea b{font-size:13px}
+.hbody{display:flex;align-items:flex-end;gap:14px;padding:0 18px;margin-top:-46px;position:relative}
+.hsav{margin:0;flex-shrink:0}
+.hname{flex:1;min-width:0;padding-bottom:4px}.hname b{display:block;font-size:22px;color:var(--tx);text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.hch{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.hch span{padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;color:var(--gold);background:rgba(240,207,122,.1);border:1px solid rgba(240,207,122,.3)}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 14px 16px}
+.hstats div{text-align:center;padding:11px 4px;border-radius:16px;background:rgba(128,128,128,.12);border:1px solid var(--line)}
+.hstats b{display:block;font-size:21px;color:var(--gold)}.hstats span{font-size:11.5px;color:var(--mut)}
+html[data-theme="white"] .hero{background:#fff}
+
+/* ---------- صفحة الحساب ---------- */
+.pc{border-radius:22px;padding:16px;margin-bottom:14px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));box-shadow:0 14px 34px -22px #000}
+.pc-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pc-h i{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;font-style:normal;background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:0 6px 14px -6px var(--bgl)}
+.pc-h b{display:block;font-size:16.5px}.pc-h small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.irow{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;background:rgba(128,128,128,.12);border:1px solid var(--line)}
+.irow i{font-style:normal;font-size:18px}.irow span{flex:1;color:var(--mut);font-size:13.5px}.irow b{font-size:14.5px}
+.pl{display:block;font-size:12px;color:var(--mut);margin:10px 2px 8px}
+.pav{display:flex;align-items:center;gap:14px}.pav .sav{margin:0;flex-shrink:0}.pav-a{display:flex;flex-direction:column;gap:8px;flex:1}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 14px;border-radius:14px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:800;color:var(--btx);border:0;background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:0 6px 16px -8px var(--bgl);transition:transform .15s;text-align:center}
+.pbtn:active{transform:scale(.97)}.pbtn.ghost{background:rgba(239,68,68,.12);color:#f87171;box-shadow:none;border:1px solid rgba(239,68,68,.3)}
+.pmsg{font-size:13px;color:var(--ac);min-height:4px}
+.pc .avs{margin-bottom:6px}.pc .avs span{width:46px;height:46px}
+.bprev{position:relative;height:96px;border-radius:16px;margin-bottom:12px;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 10px 24px -12px #000,0 0 0 1px var(--line)}
+.bprev video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bprev span{position:absolute;bottom:8px;right:10px;font-size:11.5px;font-weight:700;color:#fff;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+.pc .bns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.pc .bns div{width:auto;height:42px}.pc .bns div.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(240,207,122,.4)}
+.pwf{margin-bottom:12px}.pwf label{display:block;font-size:12.5px;color:var(--mut);margin:0 2px 6px}
+.pwf input{margin:0;padding:12px 14px;border-radius:14px}
+.pwr{position:relative}.pwr input{padding-left:46px}
+.pweye{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:10px;background:none;font-size:18px;cursor:pointer;color:var(--mut)}
+.pwm{display:flex;align-items:center;gap:10px;margin-top:8px}.pwt{flex:1;height:6px;border-radius:6px;background:rgba(128,128,128,.22);overflow:hidden}.pwt i{display:block;height:100%;width:0;border-radius:6px;transition:width .3s,background .3s}.pwm span{font-size:12px;font-weight:700;min-width:64px;text-align:end}
+html[data-theme="white"] .pc{background:#fff}
 </style>
 </head>
 <body>
@@ -392,9 +432,9 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.rea
 <div id="app"></div>
 <div id="mroot"></div>
 
-<script defer src="part1.js?v=20270101" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
+<script defer src="part1.js?v=20270103" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
 <script defer src="part2.js?v=20261225" onerror="window.__appState='part2.js مش موجود على GitHub'"></script>
-<script defer src="part3.js?v=20261229" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
+<script defer src="part3.js?v=20270103" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
 <script>setTimeout(function(){if(!window.__appLoaded&&window.__showErr)window.__showErr(window.__appState||"app.js ما اشتغلش (غالباً ناقص أو اسمه غلط على GitHub)")},4000)</script>
 
 </body>
