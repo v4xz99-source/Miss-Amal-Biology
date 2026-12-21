@@ -242,9 +242,11 @@ async function checkPush(){
     pushState=(isIOS&&!isStandalone())?'needInstall':'unsupported';return refreshPwa()}
   if(Notification.permission==='denied'){pushState='denied';return refreshPwa()}
   try{
-    const reg=swReg||await navigator.serviceWorker.getRegistration();
-    const sub=await dropStaleSub(reg);
-    if(sub&&Notification.permission==='granted'){pushState='on';sb.rpc('save_push',{p_endpoint:sub.endpoint,p_p256dh:btoa(String.fromCharCode(...new Uint8Array(sub.getKey('p256dh')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),p_auth:btoa(String.fromCharCode(...new Uint8Array(sub.getKey('auth')))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}).then(()=>{},()=>{})}
+    const reg=swReg||await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,5000))]);
+    let sub=await dropStaleSub(reg);
+    if(!sub&&reg&&Notification.permission==='granted'){   // الإذن موجود من قبل = نجدد الاشتراك بصمت من غير ما نسأل الطالب
+      try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID_PUBLIC)})}catch(e){}}
+    if(sub&&Notification.permission==='granted'){pushState='on';sb.rpc('save_push',{p_endpoint:sub.endpoint,p_p256dh:u8b64(sub.getKey('p256dh')),p_auth:u8b64(sub.getKey('auth'))}).then(()=>{},()=>{})}
     else{pushState='off';armAutoPush()}
   }catch(e){pushState='off'}
   refreshPwa();
