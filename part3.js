@@ -129,18 +129,37 @@ function exportCSV(){
 }
 
 /* --- content (videos / files / links) --- */
+let vMode='link',vOpen=false;
+function vSet(m){vMode=m;if(m==='link'&&$('vf')){$('vf').value='';vfPrev()}if(m==='file')$('vu').value='';
+  document.querySelectorAll('.seg-m').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('vlink').hidden=m!=='link';$('vfile').hidden=m!=='file'}
+function vCat(c){$('vc').value=c;document.querySelectorAll('.seg-c').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+function vToggle(){vOpen=!vOpen;$('vcomp').classList.toggle('open',vOpen)}
+function vfPrev(){const f=$('vf').files[0],b=$('vfinfo');
+  if(!f){b.hidden=true;$('vfdrop').hidden=false;return}
+  const ic=f.type.startsWith('video')?'🎬':f.type.startsWith('image')?'🖼️':f.type==='application/pdf'?'📄':'📎';
+  b.hidden=false;$('vfdrop').hidden=true;
+  b.innerHTML=`<span class="vf-ic">${ic}</span><span class="vf-tx"><b>${esc(f.name)}</b><small>${(f.size/1048576).toFixed(1)} MB${f.size>MAX_FILE?' • ⚠️ أكبر من 50MB':''}</small></span><button type="button" class="vf-x" aria-label="إزالة" onclick="$('vf').value='';vfPrev()">✕</button>`;
+  if(f.type.startsWith('image')){const im=new Image();im.onload=()=>URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(f);im.className='vf-th';b.prepend(im)}}
 function videosView(){
-  return `<h3 style="margin-bottom:12px">🎬 إدارة الفيديوهات والملفات</h3><div class="card">
-  <label>العنوان</label><input id="vt" placeholder="مثال: الدرس الأول - الخلية">
-  <label>🔗 رابط يوتيوب (أو رابط فيديو مباشر)</label><input id="vu" dir="ltr" placeholder="https://youtube.com/watch?v=...">
-  <label>📱 أو اختار ملف من معرض الموبايل (فيديو / صورة / PDF / ملف تاني)</label>
-  <input id="vf" type="file" accept="video/*,image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
-  <div style="font-size:12px;color:var(--mut);margin:-6px 0 10px">لو اخترت ملف، هيتم استخدامه بدل الرابط. الحد الأقصى 50MB للملف (للفيديوهات الأكبر استخدم رابط يوتيوب Unlisted).</div>
-  <label>القسم</label><select id="vc">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-  <label>المرحلة</label><select id="vg">${opts(GRO,'3')}</select>
-  <label>المجموعة</label><select id="vgp">${opts(GPA,'all')}</select>
-  <div id="upmsg2" style="color:var(--ac);font-size:13px;margin-bottom:8px"></div>
-  <button class="btn" id="addbtn" onclick="addVideo()">➕ إضافة</button></div>
+  return `<h3 style="margin-bottom:12px">🎬 إدارة الفيديوهات والملفات</h3>
+  <div class="comp ${vOpen?'open':''}" id="vcomp">
+   <button type="button" class="comp-h" onclick="vToggle()"><span class="up2-ic">🎬</span><span class="up2-tx"><b>إضافة محتوى جديد</b><small>فيديو • صورة • PDF • رابط يوتيوب</small></span><span class="up2-plus comp-p">＋</span></button>
+   <div class="comp-b">
+    <div class="seg"><button type="button" class="seg-m ${vMode==='link'?'on':''}" data-m="link" onclick="vSet('link')">🔗 رابط</button><button type="button" class="seg-m ${vMode==='file'?'on':''}" data-m="file" onclick="vSet('file')">📱 من الموبايل</button></div>
+    <div id="vlink" ${vMode==='link'?'':'hidden'}><input id="vu" dir="ltr" placeholder="https://youtube.com/watch?v=..." inputmode="url"></div>
+    <div id="vfile" ${vMode==='file'?'':'hidden'}>
+      <input id="vf" type="file" hidden accept="video/*,image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" onchange="vfPrev()">
+      <label class="vdrop" id="vfdrop" for="vf"><span>⬆️</span><b>اضغط واختار ملف</b><small>فيديو / صورة / PDF / ملف • حتى 50MB</small></label>
+      <div class="vfinfo" id="vfinfo" hidden></div>
+    </div>
+    <input id="vt" placeholder="✍️ عنوان الدرس (مثال: الدرس الأول - الخلية)">
+    <div class="vlab">القسم</div>
+    <input type="hidden" id="vc" value="lesson"><div class="seg">${Object.entries(CATS).map(([k,v])=>`<button type="button" class="seg-c ${k==='lesson'?'on':''}" data-c="${k}" onclick="vCat('${k}')">${v}</button>`).join('')}</div>
+    <div class="vrow"><div><div class="vlab">المرحلة</div><select id="vg">${opts(GRO,'3')}</select></div><div><div class="vlab">المجموعة</div><select id="vgp">${opts(GPA,'all')}</select></div></div>
+    <div class="pbar" id="vbar"><i></i></div><div id="upmsg2" class="up2-msg"></div>
+    <button class="btn" id="addbtn" onclick="addVideo()">🚀 نشر للطلاب</button>
+   </div>
+  </div>
   ${videos.length?`<div class="grid">${videos.map(v=>{
     const grp=users.filter(u=>forMe(v,u)),d=grp.filter(u=>stOf(u.id,v.id)==='done').length;
     return `<div class="vid"><div class="v">${media(v,false)}</div><div class="t">${esc(v.title)}<div><span class="tag">${CATS[v.cat]}</span><span class="tag">${GRA[v.grade]}</span><span class="tag">${GPA[v.group]}</span><span class="tag">${v.kind==='file'?'📁 ملف':'🔗 رابط'}</span></div>
@@ -154,7 +173,7 @@ async function addVideo(){
   if(f&&f.size>MAX_FILE)return alert('الملف أكبر من 50MB، استخدم رابط يوتيوب Unlisted بدلاً منه');
   if(!t)t=f?f.name:'بدون عنوان';
   const row={title:t,grade:$('vg').value,grp:$('vgp').value,cat:$('vc').value};
-  const btn=$('addbtn');btn.disabled=true;let path=null;
+  const btn=$('addbtn');btn.disabled=true;$('vbar').classList.add('go');let path=null;
   try{
     if(f){
       $('upmsg2').textContent='جاري رفع الملف...';
@@ -173,7 +192,7 @@ async function addVideo(){
     }
   }catch(e){
     if(path)sb.storage.from('content').remove([path]);
-    btn.disabled=false;$('upmsg2').textContent='';alert('حصلت مشكلة: '+errMsg(e));
+    btn.disabled=false;$('vbar').classList.remove('go');$('upmsg2').textContent='';alert('حصلت مشكلة: '+errMsg(e));
   }
 }
 function editVideo(id){
