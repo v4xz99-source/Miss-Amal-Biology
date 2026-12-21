@@ -118,7 +118,7 @@ async function toggleBlock(id){
   u.blocked=!u.blocked;stTable();
 }
 async function delUser(id){
-  if(!confirm('حذف الطالب؟\nمش هيقدر يدخل المنصة تاني إلا لو بعت طلب ووافقت عليه.'))return;
+  if(!await askConfirm('حذف الطالب؟\nمش هيقدر يدخل المنصة تاني إلا لو بعت طلب ووافقت عليه.',true))return;
   try{await callAdmin({action:'delete',id});await loadAdminData();render()}catch(e){alert(errMsg(e))}
 }
 function exportCSV(){
@@ -192,7 +192,7 @@ async function saveVideo(id){
   closeModal();await loadContent();render();
 }
 async function delVideo(id){
-  if(!confirm('حذف نهائياً؟'))return;
+  if(!await askConfirm('حذف نهائياً؟\nالمحتوى ده هيتمسح من عند الطلاب.',true))return;
   const v=videos.find(x=>x.id===id);
   const {error}=await sb.from('content').delete().eq('id',id);if(error)return alert(errMsg(error));
   if(v&&v.fileKey)sb.storage.from('content').remove([v.fileKey]);
