@@ -93,6 +93,24 @@ h3{color:var(--gold);letter-spacing:.2px}
 .side a{display:block;padding:11px 14px;border-radius:12px;color:var(--tx);cursor:pointer;margin-bottom:5px;font-size:14px;transition:background .2s,transform .2s}
 .side a:hover{background:rgba(255,255,255,.06);transform:translateX(-3px)}
 .nb{display:inline-block;min-width:20px;padding:1px 6px;margin-inline-start:8px;border-radius:99px;background:#ef4444;color:#fff;font-size:12px;text-align:center}.newb{border:1px solid rgba(224,181,82,.5);background:rgba(224,181,82,.12)}
+
+.dlg{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .22s}
+.dlg.on{opacity:1}
+.dlg-b{position:absolute;inset:0;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dlg-c{position:relative;width:100%;max-width:340px;text-align:center;padding:28px 22px 20px;border-radius:26px;background:linear-gradient(160deg,var(--card2),var(--bgB,#0b1f19));border:1px solid var(--b2,rgba(255,255,255,.14));box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04) inset;transform:translateY(26px) scale(.9);transition:transform .32s cubic-bezier(.2,1.3,.4,1)}
+.dlg.on .dlg-c{transform:none}
+.dlg-i{width:68px;height:68px;margin:-58px auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#06251b;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 0 0 6px rgba(52,211,153,.14),0 10px 30px rgba(52,211,153,.4)}
+.dk-bad .dlg-i{color:#fff;background:linear-gradient(135deg,#f87171,#dc2626);box-shadow:0 0 0 6px rgba(248,113,113,.16),0 10px 30px rgba(220,38,38,.45)}
+.dk-info .dlg-i,.dk-ask .dlg-i{color:#3a2a00;background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 0 0 6px rgba(240,207,122,.15),0 10px 30px rgba(185,138,44,.4)}
+.dlg-t{font-size:19px;font-weight:800;line-height:1.5;color:var(--tx)}
+.dlg-m{margin-top:8px;font-size:14px;line-height:1.9;color:var(--mut);word-break:break-word}
+.dlg-a{display:flex;gap:10px;margin-top:20px}
+.dlg-a button{flex:1;padding:13px;border:0;border-radius:15px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;transition:transform .15s}
+.dlg-a button:active{transform:scale(.96)}
+.dlg-ok{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1d00}
+.dlg-ok.dng{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff}
+.dlg-n{background:rgba(255,255,255,.08);color:var(--tx);border:1px solid var(--b2,rgba(255,255,255,.14))!important}
+html[data-theme="white"] .dlg-c{background:#fff;border-color:#e5e7eb}html[data-theme="white"] .dlg-n{background:#f3f4f6;color:#111}
 .side a.on{background:linear-gradient(270deg,rgba(240,207,122,.2),transparent);color:var(--gold);font-weight:700;box-shadow:inset -3px 0 0 var(--gold)}
 .main{flex:1;padding:20px;min-width:0}
 .main>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
@@ -301,9 +319,9 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+(e.rea
 <div id="app"></div>
 <div id="mroot"></div>
 
-<script defer src="part1.js?v=20261224" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
-<script defer src="part2.js?v=20261224" onerror="window.__appState='part2.js مش موجود على GitHub'"></script>
-<script defer src="part3.js?v=20261224" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
+<script defer src="part1.js?v=20261225" onerror="window.__appState='part1.js مش موجود على GitHub'"></script>
+<script defer src="part2.js?v=20261225" onerror="window.__appState='part2.js مش موجود على GitHub'"></script>
+<script defer src="part3.js?v=20261225" onerror="window.__appState='part3.js مش موجود على GitHub'"></script>
 <script>setTimeout(function(){if(!window.__appLoaded&&window.__showErr)window.__showErr(window.__appState||"app.js ما اشتغلش (غالباً ناقص أو اسمه غلط على GitHub)")},4000)</script>
 
 </body>
