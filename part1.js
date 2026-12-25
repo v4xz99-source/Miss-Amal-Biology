@@ -341,7 +341,8 @@ function pr(uid,id){prog[uid]=prog[uid]||{};return prog[uid][id]=prog[uid][id]||
 function addSec(id,sec){if(!me||me.admin)return;const p=pr(me.id,id);if(!p.first)p.first=Date.now();p.sec+=sec;p.last=Date.now();const q=pend[id]=pend[id]||{sec:0,done:false,manual:false};q.sec+=sec}
 function markDone(id,manual){if(!me||me.admin)return;const p=pr(me.id,id);if(!p.first)p.first=Date.now();p.done=true;if(manual)p.manual=true;p.last=Date.now();
   const q=pend[id]=pend[id]||{sec:0,done:false,manual:false};q.done=true;if(manual)q.manual=true;flushProg();updBadge(id)}
-function markDoneOnce(id){if(me&&!me.admin&&!pr(me.id,id).done)markDone(id)}
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.className='on';clearTimeout(e._t);e._t=setTimeout(()=>e.className='',3200)}
+function markDoneOnce(id){if(me&&!me.admin&&!pr(me.id,id).done){markDone(id);toast('✅ تم احتساب المشاهدة')}}
 async function flushProg(){
   if(!sb)return;
   for(const id of Object.keys(pend)){const q=pend[id];delete pend[id];
@@ -441,16 +442,16 @@ function covOf(id){const key='ma_cov_'+(me&&me.id)+'_'+id;let bits='';try{bits=l
       const lo=Math.max(0,Math.floor(Math.min(a,b))),hi=Math.min(n-1,Math.floor(Math.max(a,b))),arr=bits.split('');for(let i=lo;i<=hi;i++)arr[i]='1';bits=arr.join('')},
     frac(){if(!bits)return 0;let c=0;for(let i=0;i<bits.length;i++)if(bits[i]==='1')c++;return c/bits.length},
     save(){try{localStorage.setItem(key,bits)}catch(e){}}}}
-const isDone=(f,pos,dur,ended)=>dur>0&&((f>=.8&&(ended||pos/dur>=.93))||(ended&&f>=.6));
+const isDone=(f,pos,dur,ended)=>dur>0&&((f>=.75&&pos/dur>=.9)||(ended&&f>=.45));
 function trackVideo(el){
-  const id=el.dataset.item,cv=covOf(id);let last=null,n=0;
+  const id=el.dataset.item,cv=covOf(id);let last=null,n=0,lw=Date.now();
   const chk=ended=>{const d=el.duration;if(d&&isDone(cv.frac(),el.currentTime,d,ended))markDoneOnce(id)};
-  el.addEventListener('play',()=>{last=el.currentTime});
+  el.addEventListener('play',()=>{last=el.currentTime;lw=Date.now()});
   el.addEventListener('seeking',()=>{last=null});
   el.addEventListener('seeked',()=>{last=el.currentTime});
-  el.addEventListener('timeupdate',()=>{const t=el.currentTime,d=el.duration,r=el.playbackRate||1;if(!d)return;
-    if(!el.paused&&last!==null){const dl=t-last;if(dl>0&&dl<=3*r+.5){cv.mark(last,t,d);if(dl<1.5*r+.5)addSec(id,dl/r)}}
-    last=t;if(++n%8===0){cv.save();chk(false)}});
+  el.addEventListener('timeupdate',()=>{const t=el.currentTime,d=el.duration,r=el.playbackRate||1,now=Date.now();if(!d)return;
+    if(!el.paused&&last!==null){const dl=t-last,wl=(now-lw)/1000;if(dl>0&&dl<=Math.max(3*r+.5,wl*r+2)){cv.mark(last,t,d);if(dl<1.5*r+.5)addSec(id,dl/r)}}
+    last=t;lw=now;if(++n%8===0){cv.save();chk(false)}});
   el.addEventListener('pause',()=>{cv.save();chk(false)});
   el.addEventListener('ended',()=>{const d=el.duration;if(last!==null&&d-last<4)cv.mark(last,d,d);cv.save();chk(true)});
 }
@@ -462,16 +463,16 @@ function loadYT(cb){
 }
 function initYT(){
   document.querySelectorAll('iframe[data-yt][data-track]:not([data-init])').forEach(fr=>{
-    fr.dataset.init='1';const id=fr.dataset.item,cv=covOf(id);let timer=null,pl=null,last=null,n=0;
+    fr.dataset.init='1';const id=fr.dataset.item,cv=covOf(id);let timer=null,pl=null,last=null,n=0,lw=0;
     const tick=()=>{try{const d=pl.getDuration(),t=pl.getCurrentTime(),r=pl.getPlaybackRate()||1;if(!d)return;addSec(id,1);
-      if(last!==null&&t-last>0&&t-last<=3*r+.5)cv.mark(last,t,d);else cv.mark(t,t,d);last=t;
+      const now=Date.now(),wl=(now-lw)/1000;if(last!==null&&t-last>0&&t-last<=Math.max(3*r+.5,wl*r+2))cv.mark(last,t,d);else cv.mark(t,t,d);last=t;lw=now;
       if(++n%5===0)cv.save();if(isDone(cv.frac(),t,d,false))markDoneOnce(id)}catch(_){}};
-    const start=()=>{if(timer)return;try{last=pl.getCurrentTime()}catch(_){last=null}timer=setInterval(tick,1000);ytTimers.push(timer)};
+    const start=()=>{if(timer)return;try{last=pl.getCurrentTime()}catch(_){last=null}lw=Date.now();timer=setInterval(tick,1000);ytTimers.push(timer)};
     const stop=()=>{clearInterval(timer);timer=null;cv.save()};
     pl=new YT.Player(fr.id,{events:{
       onReady:()=>{try{if(pl.getPlayerState()===1)start()}catch(_){}},
       onStateChange:e=>{if(e.data===1)start();else{stop();
-        try{const d=pl.getDuration();if(e.data===0){if(last!==null&&d-last<5)cv.mark(last,d,d);cv.save();if(isDone(cv.frac(),d,d,true))markDoneOnce(id)}else if(e.data===2){if(isDone(cv.frac(),pl.getCurrentTime(),d,false))markDoneOnce(id)}}catch(_){}}}}});
+        try{const d=pl.getDuration();if(e.data===0){if(last!==null&&d-last<8)cv.mark(last,d,d);cv.save();if(isDone(cv.frac(),d,d,true))markDoneOnce(id)}else if(e.data===2){if(isDone(cv.frac(),pl.getCurrentTime(),d,false))markDoneOnce(id)}}catch(_){}}}}});
   });
 }
 /* الفيديو بالعرض: لما الشاشة تكبّر نقفل الاتجاه أفقي، ولما تصغّر نفكّه */
