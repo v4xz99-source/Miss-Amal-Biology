@@ -401,7 +401,7 @@ function playYT(el){
   fr.src=`https://www.youtube.com/embed/${el.dataset.y}?enablejsapi=1&autoplay=1&playsinline=1${o}`;
   el.replaceWith(fr);if(tr)loadYT(initYT);
 }
-function imgClick(el,id,t){if(t)markDone(id);showModal(`<img src="${el.src}" style="width:100%;border-radius:10px"><button class="btn ghost" style="margin-top:10px" onclick="closeModal()">إغلاق</button>`)}
+function imgClick(el,id,t){if(t)markDone(id);openImgView(el.src)}
 function fileClick(id,t){if(t)markDone(id)}
 let vFilter='all';
 function setVF(f){vFilter=f;render()}
@@ -434,13 +434,25 @@ function vidCards(list,track){
   return `<div class="grid">${list.map((v,i)=>{const st=stu?stOf(me.id,v.id):null,nw=v.created&&v.created>(cut[secOf(v)]||Infinity);
     return `<div class="vid ${st==='done'?'is-done':''}"><div class="v">${media(v,track)}${st?`<div class="vstat"><span class="tag st-${st}" id="st_${v.id}">${ST[st]}</span></div>`:''}${nw?'<div class="vnew">🆕 جديد</div>':''}</div><div class="t"><div class="vt">${esc(v.title)}</div><div class="vm"><span>🎓 ${GRA[v.grade]}</span><span>👥 ${GPA[v.group]}</span></div></div></div>`}).join('')}</div>`;
 }
+/* تتبّع المشاهدة: بنحسب "مقاطع الفيديو اللي اتشافت فعلاً" (مش الوقت)، فالسرعة 1.5x/2x والرجوع والمشاهدة على مرتين ما بتبوّظش الحساب */
+function covOf(id){const key='ma_cov_'+(me&&me.id)+'_'+id;let bits='';try{bits=localStorage.getItem(key)||''}catch(e){}
+  return{
+    mark(a,b,dur){const n=Math.ceil(dur);if(!n||n>20000)return;if(bits.length!==n)bits=(bits+'0'.repeat(n)).slice(0,n);
+      const lo=Math.max(0,Math.floor(Math.min(a,b))),hi=Math.min(n-1,Math.floor(Math.max(a,b))),arr=bits.split('');for(let i=lo;i<=hi;i++)arr[i]='1';bits=arr.join('')},
+    frac(){if(!bits)return 0;let c=0;for(let i=0;i<bits.length;i++)if(bits[i]==='1')c++;return c/bits.length},
+    save(){try{localStorage.setItem(key,bits)}catch(e){}}}}
+const isDone=(f,pos,dur,ended)=>dur>0&&((f>=.8&&(ended||pos/dur>=.93))||(ended&&f>=.6));
 function trackVideo(el){
-  const id=el.dataset.item;let last=0,w=0;
-  const ok=()=>el.duration&&w>=el.duration*.85;
+  const id=el.dataset.item,cv=covOf(id);let last=null,n=0;
+  const chk=ended=>{const d=el.duration;if(d&&isDone(cv.frac(),el.currentTime,d,ended))markDoneOnce(id)};
   el.addEventListener('play',()=>{last=el.currentTime});
+  el.addEventListener('seeking',()=>{last=null});
   el.addEventListener('seeked',()=>{last=el.currentTime});
-  el.addEventListener('timeupdate',()=>{const t=el.currentTime,d=t-last;if(d>0&&d<1.5&&!el.paused){addSec(id,d);w+=d}last=t;if(ok()&&t/el.duration>=.95)markDoneOnce(id)});
-  el.addEventListener('ended',()=>{if(ok())markDoneOnce(id)});
+  el.addEventListener('timeupdate',()=>{const t=el.currentTime,d=el.duration,r=el.playbackRate||1;if(!d)return;
+    if(!el.paused&&last!==null){const dl=t-last;if(dl>0&&dl<=3*r+.5){cv.mark(last,t,d);if(dl<1.5*r+.5)addSec(id,dl/r)}}
+    last=t;if(++n%8===0){cv.save();chk(false)}});
+  el.addEventListener('pause',()=>{cv.save();chk(false)});
+  el.addEventListener('ended',()=>{const d=el.duration;if(last!==null&&d-last<4)cv.mark(last,d,d);cv.save();chk(true)});
 }
 function loadYT(cb){
   if(window.YT&&YT.Player)return cb();
@@ -450,14 +462,22 @@ function loadYT(cb){
 }
 function initYT(){
   document.querySelectorAll('iframe[data-yt][data-track]:not([data-init])').forEach(fr=>{
-    fr.dataset.init='1';const id=fr.dataset.item;let timer=null,w=0,pl=null;
-    const start=()=>{if(timer)return;timer=setInterval(()=>{addSec(id,1);w++;try{const d=pl.getDuration();if(d&&w>=d*.85&&pl.getCurrentTime()/d>=.95)markDoneOnce(id)}catch(_){}},1000);ytTimers.push(timer)};
-    const stop=()=>{clearInterval(timer);timer=null};
+    fr.dataset.init='1';const id=fr.dataset.item,cv=covOf(id);let timer=null,pl=null,last=null,n=0;
+    const tick=()=>{try{const d=pl.getDuration(),t=pl.getCurrentTime(),r=pl.getPlaybackRate()||1;if(!d)return;addSec(id,1);
+      if(last!==null&&t-last>0&&t-last<=3*r+.5)cv.mark(last,t,d);else cv.mark(t,t,d);last=t;
+      if(++n%5===0)cv.save();if(isDone(cv.frac(),t,d,false))markDoneOnce(id)}catch(_){}};
+    const start=()=>{if(timer)return;try{last=pl.getCurrentTime()}catch(_){last=null}timer=setInterval(tick,1000);ytTimers.push(timer)};
+    const stop=()=>{clearInterval(timer);timer=null;cv.save()};
     pl=new YT.Player(fr.id,{events:{
       onReady:()=>{try{if(pl.getPlayerState()===1)start()}catch(_){}},
-      onStateChange:e=>{if(e.data===1)start();else{stop();if(e.data===0){try{if(w>=pl.getDuration()*.85)markDoneOnce(id)}catch(_){}}}}}});
+      onStateChange:e=>{if(e.data===1)start();else{stop();
+        try{const d=pl.getDuration();if(e.data===0){if(last!==null&&d-last<5)cv.mark(last,d,d);cv.save();if(isDone(cv.frac(),d,d,true))markDoneOnce(id)}else if(e.data===2){if(isDone(cv.frac(),pl.getCurrentTime(),d,false))markDoneOnce(id)}}catch(_){}}}}});
   });
 }
+/* الفيديو بالعرض: لما الشاشة تكبّر نقفل الاتجاه أفقي، ولما تصغّر نفكّه */
+function onFS(){const fe=document.fullscreenElement||document.webkitFullscreenElement,o=screen.orientation;
+  try{if(fe&&o&&o.lock)o.lock('landscape').catch(()=>{});else if(!fe&&o&&o.unlock)o.unlock()}catch(e){}}
+document.addEventListener('fullscreenchange',onFS);document.addEventListener('webkitfullscreenchange',onFS);
 function hydrate(){
   ytTimers.forEach(clearInterval);ytTimers=[];
   if(!sb)return;
